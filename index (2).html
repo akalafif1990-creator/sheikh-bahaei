@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>سامانه جامع تربیتی و آموزشی | مدرسه شیخ بهایی</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --em-600:#059669;--em-700:#047857;--em-800:#065f46;--em-100:#d1fae5;
+  --teal-600:#0d9488;--cyan-600:#0891b2;
+  --gold-400:#fbbf24;--gold-500:#f59e0b;--gold-100:#fef3c7;
+  --purple-600:#7c3aed;--purple-100:#ede9fe;
+  --bg:#f0fdfa;--card:#ffffff;--text:#0f172a;--muted:#64748b;
+  --border:rgba(16,185,129,0.2);
+  --g-main:linear-gradient(135deg,#047857 0%,#0d9488 45%,#0891b2 100%);
+  --g-admin:linear-gradient(135deg,#4c1d95 0%,#6d28d9 50%,#0891b2 100%);
+  --g-parent:linear-gradient(135deg,#0f766e 0%,#059669 50%,#10b981 100%);
+  --g-gold:linear-gradient(135deg,#fcd34d 0%,#fbbf24 50%,#f59e0b 100%);
+  --sh-clay:8px 8px 22px rgba(5,150,105,0.14),-6px -6px 16px rgba(255,255,255,0.95),inset 2px 2px 5px rgba(255,255,255,0.9);
+  --r:22px;--r-sm:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Vazirmatn','Tahoma',sans-serif;background:radial-gradient(ellipse at top,#ccfbf1 0%,#f0fdfa 45%,#ecfdf5 100%);color:var(--text);line-height:1.7;font-size:15px;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* AUTH SCREEN */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#064e3b 0%,#0d9488 55%,#0e7490 100%)}
+.auth-card{width:100%;max-width:440px;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);border-radius:30px;padding:30px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.6)}
+.auth-logo{width:76px;height:76px;border-radius:22px;background:var(--g-main);color:#fff;font-size:2.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 24px rgba(5,150,105,0.35)}
+.auth-title{text-align:center;font-size:1.45rem;font-weight:900;color:var(--em-800);margin-bottom:4px}
+.auth-sub{text-align:center;font-size:.84rem;color:var(--muted);margin-bottom:18px}
+.auth-tabs{display:flex;gap:6px;background:#f0fdfa;padding:5px;border-radius:14px;margin-bottom:16px}
+.auth-tab{flex:1;padding:9px;border-radius:10px;font-weight:800;font-size:.84rem;color:var(--muted);transition:all .2s}
+.auth-tab.active{background:var(--g-main);color:#fff}
+
+/* TOPBAR & HERO */
+.topbar{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topbar-brand{font-weight:900;font-size:.98rem;display:flex;align-items:center;gap:8px;color:var(--em-800)}
+.role-pill{padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800}
+.rp-mentor{background:#d1fae5;color:#065f46}
+.rp-admin{background:#ede9fe;color:#5b21b6}
+.rp-parent{background:#fef3c7;color:#92400e}
+
+.hero{background:var(--g-main);color:#fff;padding:20px 18px 24px}
+.hero.admin-hero{background:var(--g-admin)}
+.hero.parent-hero{background:var(--g-parent)}
+.hero-inner{max-width:1150px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.hero h1{font-size:1.3rem;font-weight:900}
+.hero p{font-size:.84rem;opacity:.92}
+
+.container{max-width:1150px;margin:0 auto;padding:16px;padding-bottom:95px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh-clay);border:1px solid rgba(255,255,255,.8);margin-bottom:14px}
+.card-title{font-weight:900;font-size:.96rem;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--em-800)}
+
+.nav-pills{display:flex;gap:6px;overflow-x:auto;padding:6px;background:rgba(255,255,255,.85);border-radius:16px;border:1px solid var(--border);margin-bottom:14px}
+.nav-pill{padding:8px 14px;border-radius:11px;font-size:.82rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.nav-pill.active{background:var(--g-main);color:#fff}
+.admin-mode .nav-pill.active{background:var(--g-admin)}
+
+.stats-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.stat-card{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--sh-clay);border-top:4px solid var(--em-600)}
+.stat-label{font-size:.76rem;color:var(--muted);font-weight:700}
+.stat-value{font-size:1.5rem;font-weight:900;color:var(--em-800)}
+
+.students-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.student-card{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--sh-clay);cursor:pointer;transition:transform .2s}
+.student-card:hover{transform:translateY(-3px)}
+.avatar{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:.92rem;flex-shrink:0}
+
+.btn{padding:9px 16px;border-radius:12px;font-weight:800;font-size:.84rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+.btn.primary{background:var(--g-main);color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.28)}
+.btn.purple{background:var(--g-admin);color:#fff}
+.btn.gold{background:var(--g-gold);color:#78350f}
+.btn.ghost{background:#f0fdfa;color:#0f766e;border:1px solid var(--border)}
+.btn.success{background:#d1fae5;color:#047857}
+.btn.warning{background:#fef3c7;color:#92400e}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.field{margin-bottom:11px}
+.field label{display:block;font-size:.8rem;font-weight:700;margin-bottom:4px;color:#334155}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid rgba(16,185,129,.25);border-radius:12px;background:#fff;font-size:.88rem}
+.field textarea{resize:vertical;min-height:85px}
+.form-row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+
+/* MATRIX */
+.matrix-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);background:#fff;margin-bottom:12px}
+.matrix-table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:520px}
+.matrix-table th,.matrix-table td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center}
+.matrix-table th{background:#f0fdfa;color:var(--em-800);font-weight:800}
+.matrix-table td:first-child,.matrix-table th:first-child{text-align:right;position:sticky;right:0;background:#fff;font-weight:800;z-index:2;border-left:1px solid #e2e8f0;min-width:110px}
+.matrix-table th:first-child{background:#f0fdfa;z-index:3}
+.m-cell-btn{width:34px;height:34px;border-radius:10px;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center}
+.m-s5{background:#d1fae5}.m-s4{background:#e0f2fe}.m-s3{background:#fef3c7}.m-s2{background:#fee2e2}
+
+.obs-item{background:#fff;border-radius:14px;padding:12px;border:1px solid var(--border);margin-bottom:8px}
+.badge{padding:3px 9px;border-radius:8px;font-size:.72rem;font-weight:800;display:inline-block}
+.b-green{background:#d1fae5;color:#047857}
+.b-yellow{background:#fef3c7;color:#92400e}
+.b-red{background:#fee2e2;color:#b91c1c}
+.b-purple{background:#ede9fe;color:#5b21b6}
+
+.rc-section{margin-bottom:12px;padding:12px;background:#f0fdfa;border-radius:14px;border:1px solid var(--border)}
+.rc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(16,185,129,.2)}
+.rc-row:last-child{border-bottom:none}
+
+.fab-left{position:fixed;bottom:22px;left:20px;width:58px;height:58px;border-radius:50%;background:var(--g-gold);color:#78350f;font-size:1.5rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(245,158,11,.45);z-index:50}
+
+.modal{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal{align-items:center;padding:20px}}
+.modal-content{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:760px;max-height:90vh;overflow-y:auto;padding:18px}
+@media(min-width:640px){.modal-content{border-radius:26px}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);z-index:300;padding:12px 20px;border-radius:14px;color:#fff;font-weight:800;font-size:.84rem;opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{background:#059669}.toast.error{background:#dc2626}.toast.info{background:#0891b2}
+
+.report-box{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;font-size:.84rem;line-height:1.9;white-space:pre-wrap}
+
+#printArea{display:none}
+@media print{
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;padding:10px;background:#fff;color:#0f172a}
+}
+</style>
+</head>
+<body>
+
+<div id="printArea"></div>
+
+<!-- ═══════════ 1. LOGIN & REGISTER VIEW ═══════════ -->
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">🎓</div>
+    <h1 class="auth-title">سامانه هوشمند مدرسه شیخ بهایی</h1>
+    <p class="auth-sub">پورتال یکپارچه مربیان، مدیریت و اولیای گرامی</p>
+
+    <div id="configWarning" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;border-radius:12px;font-size:.78rem;color:#92400e;margin-bottom:14px">
+      ⚠️ <b>اتصال دیتابیس تنظیم نشده است:</b> روی دکمه «تنظیم اتصال Supabase» در پایین کلیک کنید و Project URL و anon key را وارد نمایید.
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">🔑 ورود به پنل</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">📝 ثبت‌نام کاربر</button>
+    </div>
+
+    <div id="loginForm">
+      <div class="field">
+        <label>نام کاربری یا شماره موبایل</label>
+        <input type="text" id="loginUser" placeholder="مثلاً: 09123456789 یا morabbi" dir="ltr">
+      </div>
+      <div class="field">
+        <label>رمز عبور</label>
+        <input type="password" id="loginPass" placeholder="حداقل ۶ کاراکتر" dir="ltr">
+      </div>
+      <button class="btn primary" style="width:100%;padding:12px;font-size:.95rem" onclick="handleLogin()">🚀 ورود به سامانه</button>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <div class="field">
+        <label>نام و نام خانوادگی کامل</label>
+        <input type="text" id="regName" placeholder="مثلاً: اکبر العفیف">
+      </div>
+      <div class="field">
+        <label>نقش کاربری (سطح دسترسی)</label>
+        <select id="regRole">
+          <option value="mentor">👨‍🏫 مربی کلاس</option>
+          <option value="admin">🏛️ مدیر / معاونت مدرسه</option>
+          <option value="parent">👨‍👩‍👧 ولی دانش‌آموز</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>شماره موبایل یا نام کاربری (جهت ورود)</label>
+        <input type="text" id="regUser" placeholder="مثلاً: 09123456789" dir="ltr">
+      </div>
+      <div class="field">
+        <label>رمز عبور دلخواه (حداقل ۶ حرف/عدد)</label>
+        <input type="password" id="regPass" placeholder="******" dir="ltr">
+      </div>
+      <button class="btn primary" style="width:100%;padding:12px;font-size:.95rem" onclick="handleRegister()">✨ ساخت حساب و ورود</button>
+    </div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center">
+      <button class="btn ghost" style="font-size:.75rem;padding:6px 10px" onclick="openSupabaseConfigModal()">⚙️ تنظیم اتصال Supabase</button>
+      <span id="connStatus" style="font-size:.72rem;color:var(--muted)">در حال بررسی...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 2. MAIN APP SHELL ═══════════ -->
+<div id="appShell" class="hidden">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span>🎓 مدرسه شیخ بهایی</span>
+      <span id="userRoleBadge" class="role-pill rp-mentor">مربی</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="userNameTop" style="font-size:.82rem;font-weight:800;color:#334155"></span>
+      <button class="btn danger" style="padding:6px 12px;font-size:.78rem" onclick="handleLogout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="hero" id="appHero">
+    <div class="hero-inner">
+      <div>
+        <h1 id="heroTitle">داشبورد آنلاین</h1>
+        <p id="heroSubtitle">در حال بارگذاری اطلاعات...</p>
+      </div>
+      <div id="heroActions"></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ROLE 1: MENTOR PANEL -->
+    <div id="mentorPanel" class="hidden">
+      <div class="nav-pills">
+        <button class="nav-pill active" onclick="switchMentorView('dash',this)">🏠 میز کار و کلاس</button>
+        <button class="nav-pill" onclick="switchMentorView('daily',this)">⚡ ثبت سریع روزانه</button>
+        <button class="nav-pill" onclick="switchMentorView('report',this)">📢 گزارش روزانه و هفتگی</button>
+        <button class="nav-pill" onclick="switchMentorView('exp',this)">✍️ تجربه‌نگاری خصوصی</button>
+        <button class="nav-pill" onclick="switchMentorView('sync',this)">☁️ انتقال از نسخه آفلاین</button>
+      </div>
+      <div id="mentorContent"></div>
+    </div>
+
+    <!-- ROLE 2: ADMIN / VICE-PRINCIPAL PANEL -->
+    <div id="adminPanel" class="hidden admin-mode">
+      <div class="nav-pills">
+        <button class="nav-pill active" onclick="switchAdminView('overview',this)">📊 نمای کلان مدرسه</button>
+        <button class="nav-pill" onclick="switchAdminView('karnames',this)">✅ تأیید و امضای کارنماها</button>
+        <button class="nav-pill" onclick="switchAdminView('classes',this)">🏫 مدیریت کلاس‌ها و اولیا</button>
+      </div>
+      <div id="adminContent"></div>
+    </div>
+
+    <!-- ROLE 3: PARENT PANEL -->
+    <div id="parentPanel" class="hidden">
+      <div id="parentContent"></div>
+    </div>
+  </main>
+
+  <button id="mentorQuickFab" class="fab-left hidden" onclick="openOnlineQuickObs()" title="ثبت سریع مشاهده">➕</button>
+</div>
+
+<input type="file" id="v14BackupInput" accept=".json" class="hidden" onchange="importV14JsonToCloud(event)">
+
+<div id="modal" class="modal hidden" onclick="closeModal(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle" style="font-weight:900;color:var(--em-800)">عنوان</div>
+      <button onclick="closeModal()" style="width:32px;height:32px;border-radius:10px;background:#f0fdfa;font-weight:900">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ═══════════ SUPABASE CONFIGURATION ═══════════
+   می‌توانید کلیدهای خود را مستقیم اینجا قرار دهید یا از دکمه «تنظیم اتصال Supabase» در صفحه ورود استفاده کنید */
+var DEFAULT_SUPABASE_URL = 'https://gkbohxlyquutxulnjkxr.supabase.co';
+var DEFAULT_SUPABASE_KEY = 'sb_publishable_2DdXFVgRjZ-HvWdEWQHPXQ_eTbhzMbf';
+
+var sb = null;
+var CURRENT_USER = null;
+var CURRENT_PROFILE = null;
+var MY_CLASSES = [];
+var MY_STUDENTS = [];
+var SELECTED_CLASS_ID = null;
+var SELECTED_STUDENT = null;
+var CURRENT_KARNAME_TERM = 'n2';
+
+var JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+var WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+var KARNAME_TYPES = [
+  {id:'n1',name:'نوبت اول',type:'comprehensive'},
+  {id:'n2',name:'نوبت دوم',type:'comprehensive'},
+  {id:'mehr',name:'مهر',type:'monthly'},
+  {id:'aban',name:'آبان',type:'monthly'},
+  {id:'azar',name:'آذر',type:'monthly'},
+  {id:'bahman',name:'بهمن',type:'monthly'},
+  {id:'esfand',name:'اسفند',type:'monthly'},
+  {id:'farvardin',name:'فروردین',type:'monthly'}
+];
+var GRADE_LABELS = {excellent:'خیلی خوب',good:'خوب',acceptable:'قابل قبول',needsWork:'نیازمند تلاش بیشتر'};
+var KARNAME_STRUCTURE = {
+  amoozeshi: {
+    quran:{name:'قرآن',subs:['مفاهیم قرآنی','حفظ (عمومی-تخصصی)']},
+    farsi:{name:'فارسی-نگارش',subs:['روخوانی و روان‌خوانی','درک مطلب','املا','زیبانویسی']},
+    riazi:{name:'ریاضی',subs:['عددنویسی و شمارش','الگویابی','جمع و تفریق','ارزش مکانی','حل مسئله']},
+    olum:{name:'علوم تجربی',subs:['مشارکت فعال','درک مفاهیم','آزمایش‌ها']}
+  },
+  tarbiyati: {
+    masouliat:{name:'مسئولیت‌پذیری',subs:['شخصی','کلاسی','نسبت به دیگران']},
+    adab:{name:'ادب‌ورزی',subs:['کلامی','رفتاری']},
+    modiriat:{name:'مدیریت تمایلات',subs:['مدیریت خشم','گذشت','پشتکار','صبر']},
+    taavon:{name:'تعاون',subs:['مشارکت موثر','ارتباط موثر']},
+    shayestegi:{name:'شایستگی‌های عمومی',subs:['غیبت و تاخیر','انجام تکالیف','نظافت']}
+  }
+};
+var DAILY_COLS = [
+  {id:'q_farsi',short:'فارسی',cat:'farsi'},
+  {id:'q_riazi',short:'ریاضی',cat:'riazi'},
+  {id:'q_hefz',short:'حفظ',cat:'quran'},
+  {id:'q_masouliat',short:'مسئولیت',cat:'masouliat'},
+  {id:'q_adab',short:'ادب',cat:'adab'},
+  {id:'q_modiriat',short:'کنترل‌خشم',cat:'modiriat'},
+  {id:'q_taavon',short:'تعاون',cat:'taavon'},
+  {id:'q_taklif',short:'تکلیف',cat:'shayestegi'}
+];
+
+/* ═══════════ UTILS ═══════════ */
+function toFa(n){return String(n).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+function escapeHtml(s){if(s===null||typeof s==='undefined')return '';return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function gregorianToJalali(gy,gm,gd){
+  var g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+  var jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+  var gy2=(gm>2)?(gy+1):gy;
+  var days=(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80+gd+g_d_m[gm-1];
+  jy+=33*Math.floor(days/12053); days%=12053;
+  jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}
+  var jm=(days<186)?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+  var jd=1+((days<186)?(days%31):((days-186)%30));
+  return [jy,jm,jd];
+}
+function getJalaliString(d){d=d||new Date();var j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());return WEEKDAYS[d.getDay()]+' '+toFa(j[2])+' '+JALALI_MONTHS[j[1]-1]+' '+toFa(j[0]);}
+function getJalaliKey(d){d=d||new Date();var j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());return j[0]+'-'+String(j[1]).padStart(2,'0')+'-'+String(j[2]).padStart(2,'0');}
+
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.className='toast '+(type||'info'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove('show');},2800);
+}
+function openModal(title,body){
+  document.getElementById('modalTitle').innerHTML=title;
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(e){
+  if(e&&e.target&&e.target.id!=='modal')return;
+  document.getElementById('modal').classList.add('hidden');
+}
+
+/* ═══════════ SUPABASE INIT & CONFIG ═══════════ */
+function initSupabaseClient(){
+  var url=localStorage.getItem('sb_url')||DEFAULT_SUPABASE_URL;
+  var key=localStorage.getItem('sb_key')||DEFAULT_SUPABASE_KEY;
+  var warn=document.getElementById('configWarning');
+  var status=document.getElementById('connStatus');
+  if(!url||!key){
+    if(warn)warn.classList.remove('hidden');
+    if(status)status.textContent='🔴 متصل نیست';
+    return false;
+  }
+  try{
+    sb=window.supabase.createClient(url,key);
+    if(warn)warn.classList.add('hidden');
+    if(status)status.textContent='🟢 آماده اتصال';
+    return true;
+  }catch(e){
+    if(status)status.textContent='🔴 خطا در کلیدها';
+    return false;
+  }
+}
+
+function openSupabaseConfigModal(){
+  var curUrl=localStorage.getItem('sb_url')||DEFAULT_SUPABASE_URL;
+  var curKey=localStorage.getItem('sb_key')||DEFAULT_SUPABASE_KEY;
+  var html='<p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">مقادیر <b>Project URL</b> و <b>anon / public key</b> را از پنل Supabase کپی و اینجا وارد کنید:</p>'+
+    '<div class="field"><label>Project URL</label><input id="cfgUrl" dir="ltr" placeholder="https://xxxx.supabase.co" value="'+escapeHtml(curUrl)+'"></div>'+
+    '<div class="field"><label>anon / public key</label><textarea id="cfgKey" dir="ltr" style="min-height:80px;font-family:monospace;font-size:.78rem" placeholder="eyJhbGciOi...">'+escapeHtml(curKey)+'</textarea></div>'+
+    '<div class="btn-row"><button class="btn primary" style="flex:1" onclick="saveSupabaseConfig()">💾 ذخیره و اتصال</button></div>';
+  openModal('⚙️ تنظیم اتصال Supabase', html);
+}
+function saveSupabaseConfig(){
+  var u=(document.getElementById('cfgUrl').value||'').trim();
+  var k=(document.getElementById('cfgKey').value||'').trim();
+  if(!u||!k){showToast('هر دو فیلد الزامی است','error');return;}
+  localStorage.setItem('sb_url',u);
+  localStorage.setItem('sb_key',k);
+  closeModal({target:{id:'modal'}});
+  if(initSupabaseClient()) showToast('✓ اتصال به Supabase برقرار شد','success');
+}
+
+/* ═══════════ AUTHENTICATION ═══════════ */
+function switchAuthMode(mode){
+  document.getElementById('tabLogin').classList.toggle('active',mode==='login');
+  document.getElementById('tabRegister').classList.toggle('active',mode==='register');
+  document.getElementById('loginForm').classList.toggle('hidden',mode!=='login');
+  document.getElementById('registerForm').classList.toggle('hidden',mode!=='register');
+}
+
+function normalizeEmail(userInput){
+  var u=userInput.trim().toLowerCase();
+  if(u.indexOf('@')===-1) u=u.replace(/[^a-z0-9._-]/g,'')+'@madrese.local';
+  return u;
+}
+
+async function handleRegister(){
+  if(!sb){openSupabaseConfigModal();return;}
+  var name=(document.getElementById('regName').value||'').trim();
+  var role=document.getElementById('regRole').value;
+  var rawUser=document.getElementById('regUser').value||'';
+  var pass=document.getElementById('regPass').value||'';
+  if(!name||!rawUser||pass.length<6){showToast('نام، نام کاربری و رمز حداقل ۶ رقمی الزامی است','error');return;}
+
+  var email=normalizeEmail(rawUser);
+  showToast('در حال ساخت حساب...','info');
+  var res=await sb.auth.signUp({email:email,password:pass});
+  if(res.error){showToast('خطا: '+res.error.message,'error');return;}
+  if(res.data&&res.data.user){
+    await sb.from('profiles').upsert({id:res.data.user.id,full_name:name,role:role,phone:rawUser.trim()});
+    showToast('✓ حساب ساخته شد! خوش آمدید','success');
+    await bootUserSession(res.data.user);
+  }
+}
+
+async function handleLogin(){
+  if(!sb){openSupabaseConfigModal();return;}
+  var rawUser=document.getElementById('loginUser').value||'';
+  var pass=document.getElementById('loginPass').value||'';
+  if(!rawUser||!pass){showToast('نام کاربری و رمز را وارد کنید','error');return;}
+  var email=normalizeEmail(rawUser);
+  showToast('در حال ورود...','info');
+  var res=await sb.auth.signInWithPassword({email:email,password:pass});
+  if(res.error){showToast('نام کاربری یا رمز اشتباه است','error');return;}
+  await bootUserSession(res.data.user);
+}
+
+async function handleLogout(){
+  if(sb) await sb.auth.signOut();
+  CURRENT_USER=null; CURRENT_PROFILE=null;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('mentorQuickFab').classList.add('hidden');
+  document.getElementById('authView').classList.remove('hidden');
+}
+
+async function bootUserSession(user){
+  CURRENT_USER=user;
+  var profRes=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(profRes.error||!profRes.data){
+    /* اگر پروفایل هنوز ساخته نشده بود، پیش‌فرض بساز */
+    var newProf={id:user.id,full_name:user.email.split('@')[0],role:'mentor',phone:''};
+    await sb.from('profiles').insert(newProf);
+    CURRENT_PROFILE=newProf;
+  }else{
+    CURRENT_PROFILE=profRes.data;
+  }
+
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('userNameTop').textContent=CURRENT_PROFILE.full_name;
+
+  var badge=document.getElementById('userRoleBadge');
+  var hero=document.getElementById('appHero');
+  document.getElementById('mentorPanel').classList.add('hidden');
+  document.getElementById('adminPanel').classList.add('hidden');
+  document.getElementById('parentPanel').classList.add('hidden');
+  document.getElementById('mentorQuickFab').classList.add('hidden');
+
+  if(CURRENT_PROFILE.role==='admin'){
+    badge.className='role-pill rp-admin'; badge.textContent='🏛️ مدیر / معاونت';
+    hero.className='hero admin-hero';
+    document.getElementById('heroTitle').textContent='پنل مدیریت و نظارت مدرسه';
+    document.getElementById('heroSubtitle').textContent='مدرسه مسجدمحور شیخ بهایی | '+getJalaliString();
+    document.getElementById('adminPanel').classList.remove('hidden');
+    switchAdminView('overview');
+  }else if(CURRENT_PROFILE.role==='parent'){
+    badge.className='role-pill rp-parent'; badge.textContent='👨‍👩‍👧 اولیای گرامی';
+    hero.className='hero parent-hero';
+    document.getElementById('heroTitle').textContent='پورتال ارتباط با اولیا';
+    document.getElementById('heroSubtitle').textContent='پیگیری وضعیت تربیتی و آموزشی فرزند شما | '+getJalaliString();
+    document.getElementById('parentPanel').classList.remove('hidden');
+    loadParentDashboard();
+  }else{
+    badge.className='role-pill rp-mentor'; badge.textContent='👨‍🏫 مربی';
+    hero.className='hero';
+    document.getElementById('heroTitle').textContent='داشبورد آنلاین مربی';
+    document.getElementById('heroSubtitle').textContent='مدرسه مسجدمحور شیخ بهایی | '+getJalaliString();
+    document.getElementById('mentorPanel').classList.remove('hidden');
+    document.getElementById('mentorQuickFab').classList.remove('hidden');
+    await loadMentorData();
+    switchMentorView('dash');
+  }
+}
+
+/* ═══════════ ROLE 1: MENTOR LOGIC ═══════════ */
+async function loadMentorData(){
+  var clsRes=await sb.from('classes').select('*').eq('mentor_id',CURRENT_USER.id);
+  MY_CLASSES=clsRes.data||[];
+  if(MY_CLASSES.length===0){
+    /* ساخت کلاس پیش‌فرض برای مربی */
+    var ins=await sb.from('classes').insert({name:'شهید محسن حججی',grade:'اول',mentor_id:CURRENT_USER.id}).select().single();
+    if(ins.data) MY_CLASSES=[ins.data];
+  }
+  SELECTED_CLASS_ID=MY_CLASSES[0]?MY_CLASSES[0].id:null;
+  if(SELECTED_CLASS_ID){
+    var stRes=await sb.from('students').select('*').eq('class_id',SELECTED_CLASS_ID).order('full_name');
+    MY_STUDENTS=stRes.data||[];
+  }
+}
+
+function switchMentorView(view,btn){
+  if(btn){document.querySelectorAll('#mentorPanel .nav-pill').forEach(function(p){p.classList.remove('active');});btn.classList.add('active');}
+  var el=document.getElementById('mentorContent');
+  if(view==='dash') renderMentorDash(el);
+  else if(view==='daily') renderMentorMatrix(el);
+  else if(view==='report') renderMentorReportPublisher(el);
+  else if(view==='exp') renderMentorExperiences(el);
+  else if(view==='sync') renderMentorSyncView(el);
+}
+
+function renderMentorDash(el){
+  var cls=MY_CLASSES[0]||{name:'—',grade:''};
+  var html='<div class="stats-grid">'+
+    '<div class="stat-card"><div class="stat-label">کلاس فعال</div><div class="stat-value" style="font-size:1.1rem">'+escapeHtml(cls.grade+' '+cls.name)+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">تعداد متربیان آنلاین</div><div class="stat-value">'+toFa(MY_STUDENTS.length)+'</div></div>'+
+  '</div>';
+
+  html+='<div class="card"><div class="card-title"><span>👥 لیست متربیان کلاس</span><button class="btn primary" style="font-size:.76rem;padding:6px 12px" onclick="openAddOnlineStudent()">➕ افزودن متربی</button></div>';
+  if(!MY_STUDENTS.length){
+    html+='<p style="font-size:.85rem;color:var(--muted)">هنوز متربی‌ای در دیتابیس آنلاین ثبت نشده است. می‌توانید دستی اضافه کنید یا از تب «انتقال از نسخه آفلاین» فایل بکاپ خود را یک‌جا وارد کنید.</p>';
+  }else{
+    html+='<div class="students-grid">';
+    MY_STUDENTS.forEach(function(s){
+      html+='<div class="student-card" onclick="openOnlineStudentModal(\''+s.id+'\')"><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:'+(s.color||'#059669')+'">'+escapeHtml((s.short_name||s.full_name).substring(0,2))+'</div><div><b>'+escapeHtml(s.full_name)+'</b><div style="font-size:.74rem;color:var(--muted)">کلیک برای پرونده و کارنما</div></div></div></div>';
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function openAddOnlineStudent(){
+  openModal('➕ افزودن متربی به کلاس','<div class="field"><label>نام و نام خانوادگی</label><input id="newStName"></div><div class="field"><label>نام کوتاه (فامیلی)</label><input id="newStShort"></div><div class="btn-row"><button class="btn primary" onclick="saveNewOnlineStudent()">💾 ثبت در دیتابیس</button></div>');
+}
+async function saveNewOnlineStudent(){
+  var fn=(document.getElementById('newStName').value||'').trim();
+  var sn=(document.getElementById('newStShort').value||'').trim()||fn.split(' ').slice(-1)[0];
+  if(!fn)return;
+  await sb.from('students').insert({full_name:fn,short_name:sn,class_id:SELECTED_CLASS_ID});
+  closeModal({target:{id:'modal'}});
+  await loadMentorData();
+  renderMentorDash(document.getElementById('mentorContent'));
+  showToast('✓ متربی اضافه شد','success');
+}
+
+/* MATRIX DAILY REPORT ONLINE */
+var _onlineMatrix = {};
+async function renderMentorMatrix(el){
+  if(!MY_STUDENTS.length){el.innerHTML='<div class="card">ابتدا متربیان کلاس را اضافه کنید.</div>';return;}
+  var todayKey=getJalaliKey();
+  var ids=MY_STUDENTS.map(function(s){return s.id;});
+  var res=await sb.from('daily_scores').select('*').in('student_id',ids).eq('date_key',todayKey);
+  var existingMap={};
+  (res.data||[]).forEach(function(r){existingMap[r.student_id]=r.answers||{};});
+
+  _onlineMatrix={};
+  MY_STUDENTS.forEach(function(s){
+    _onlineMatrix[s.id]={};
+    DAILY_COLS.forEach(function(c){
+      _onlineMatrix[s.id][c.id]=(existingMap[s.id]&&existingMap[s.id][c.id])?existingMap[s.id][c.id]:4;
+    });
+  });
+
+  var html='<div class="card"><div class="card-title">⚡ ثبت سریع روزانه آنلاین — '+getJalaliString()+'</div><p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">پیش‌فرض همه 🔵 خوب (۴) است. روی استثناها بزنید: 🔵 خوب ← 🟢 عالی ← 🟡 متوسط ← 🔴 نیازمند توجه</p><div class="matrix-wrap"><table class="matrix-table"><thead><tr><th>متربی</th>';
+  DAILY_COLS.forEach(function(c){html+='<th>'+c.short+'</th>';});
+  html+='</tr></thead><tbody>';
+  MY_STUDENTS.forEach(function(s){
+    html+='<tr><td>'+escapeHtml(s.short_name||s.full_name)+'</td>';
+    DAILY_COLS.forEach(function(c){
+      var v=_onlineMatrix[s.id][c.id];
+      html+='<td><button class="m-cell-btn m-s'+v+'" id="om_'+s.id+'_'+c.id+'" onclick="cycleOnlineMatrix(\''+s.id+'\',\''+c.id+'\')">'+(v===5?'🟢':v===4?'🔵':v===3?'🟡':'🔴')+'</button></td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></div><button class="btn primary" style="width:100%" onclick="saveOnlineMatrix(\''+todayKey+'\')">☁️ ذخیره آنلاین کل کلاس</button></div>';
+  el.innerHTML=html;
+}
+function cycleOnlineMatrix(sid,cid){
+  var c=_onlineMatrix[sid][cid], n=c===4?5:(c===5?3:(c===3?2:4));
+  _onlineMatrix[sid][cid]=n;
+  var b=document.getElementById('om_'+sid+'_'+cid);
+  if(b){b.className='m-cell-btn m-s'+n;b.textContent=(n===5?'🟢':n===4?'🔵':n===3?'🟡':'🔴');}
+}
+async function saveOnlineMatrix(dateKey){
+  var rows=MY_STUDENTS.map(function(s){return {student_id:s.id,date_key:dateKey,answers:_onlineMatrix[s.id]};});
+  var res=await sb.from('daily_scores').upsert(rows,{onConflict:'student_id,date_key'});
+  if(res.error){showToast('خطا در ذخیره: '+res.error.message,'error');return;}
+  showToast('✓ امتیازهای امروز کل کلاس آنلاین ذخیره شد','success');
+}
+
+/* QUICK OBSERVATION ONLINE */
+function openOnlineQuickObs(){
+  if(!MY_STUDENTS.length){showToast('ابتدا متربی اضافه کنید','error');return;}
+  var html='<div class="field"><label>متربی</label><select id="oqoSt">'+MY_STUDENTS.map(function(s){return '<option value="'+s.id+'">'+escapeHtml(s.full_name)+'</option>';}).join('')+'</select></div>'+
+    '<div class="field"><label>نوع مشاهده</label><select id="oqoType"><option value="tarbiyati">❤️ تربیتی</option><option value="amoozeshi">📚 آموزشی</option></select></div>'+
+    '<div class="field"><label>شرح مشاهده</label><textarea id="oqoDesc" placeholder="رفتار یا نکته مشاهده‌شده..."></textarea></div>'+
+    '<div class="btn-row"><button class="btn primary" style="flex:1" onclick="saveOnlineQuickObs()">☁️ ثبت آنلاین</button></div>';
+  openModal('➕ مشاهده‌گری سریع آنلاین', html);
+}
+async function saveOnlineQuickObs(){
+  var sid=document.getElementById('oqoSt').value;
+  var type=document.getElementById('oqoType').value;
+  var desc=(document.getElementById('oqoDesc').value||'').trim();
+  if(!desc)return;
+  var res=await sb.from('observations').insert({student_id:sid,mentor_id:CURRENT_USER.id,type:type,description:desc,date_key:getJalaliKey(),date_str:getJalaliString()});
+  if(res.error){showToast('خطا: '+res.error.message,'error');return;}
+  closeModal({target:{id:'modal'}});
+  showToast('✓ مشاهده آنلاین ثبت شد','success');
+}
+
+/* STUDENT ONLINE MODAL (OBS + KARNAME + PUBLISH TO PARENTS) */
+async function openOnlineStudentModal(sid){
+  SELECTED_STUDENT=MY_STUDENTS.filter(function(s){return s.id===sid;})[0];
+  var obsRes=await sb.from('observations').select('*').eq('student_id',sid).order('created_at',{ascending:false}).limit(10);
+  var karRes=await sb.from('karnames').select('*').eq('student_id',sid);
+  var kMap={}; (karRes.data||[]).forEach(function(k){kMap[k.term_id]=k;});
+
+  var html='<div style="margin-bottom:12px"><b>📊 آخرین مشاهدات ثبت‌شده ('+toFa((obsRes.data||[]).length)+'):</b>';
+  (obsRes.data||[]).forEach(function(o){
+    html+='<div class="obs-item" style="margin-top:6px"><span class="badge '+(o.type==='amoozeshi'?'b-green':'b-yellow')+'">'+(o.type==='amoozeshi'?'آموزشی':'تربیتی')+'</span> <small style="color:var(--muted)">'+escapeHtml(o.date_str||'')+'</small><p style="font-size:.84rem;margin-top:4px">'+escapeHtml(o.description)+'</p></div>';
+  });
+  html+='</div>';
+
+  html+='<div class="rc-section"><h4>📄 کارنماها (تولید هوشمند و انتشار برای اولیا)</h4><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">';
+  KARNAME_TYPES.forEach(function(t){
+    var exists=kMap[t.id];
+    html+='<button class="btn '+(exists?'success':'ghost')+'" style="font-size:.75rem;padding:6px 10px" onclick="generateAndOpenOnlineKarname(\''+sid+'\',\''+t.id+'\')">'+t.name+(exists?(exists.published?' (منتشرشده ✓)':' (پیش‌نویس)'):'')+'</button>';
+  });
+  html+='</div></div>';
+  openModal('🎓 پرونده آنلاین: '+escapeHtml(SELECTED_STUDENT.full_name), html);
+}
+
+async function generateAndOpenOnlineKarname(sid,termId){
+  var meta=KARNAME_TYPES.filter(function(t){return t.id===termId;})[0];
+  var existing=await sb.from('karnames').select('*').eq('student_id',sid).eq('term_id',termId).maybeSingle();
+  var kRow=existing.data;
+
+  if(!kRow){
+    /* تولید خودکار اولیه از امتیازهای ماتریس روزانه */
+    var scoresRes=await sb.from('daily_scores').select('*').eq('student_id',sid);
+    var catAvg={};
+    (scoresRes.data||[]).forEach(function(row){
+      DAILY_COLS.forEach(function(c){
+        if(row.answers&&row.answers[c.id]){
+          if(!catAvg[c.cat])catAvg[c.cat]=[];
+          catAvg[c.cat].push(row.answers[c.id]);
+        }
+      });
+    });
+    var data={};
+    ['amoozeshi','tarbiyati'].forEach(function(sec){
+      for(var ck in KARNAME_STRUCTURE[sec]){
+        data[ck]={};
+        var arr=catAvg[ck]||[];
+        var avg=arr.length?(arr.reduce(function(a,b){return a+b;},0)/arr.length):4;
+        var g=avg>=4.5?'excellent':(avg>=3.6?'good':(avg>=2.8?'acceptable':'needsWork'));
+        var noteMap={
+          excellent:'عملکرد بسیار مطلوب و پیوسته؛ با اشتیاق و دقت در فعالیت‌ها مشارکت دارد.',
+          good:'روند رشد مناسب و قابل قبول؛ با تمرین مستمر به تسلط کامل می‌رسد.',
+          acceptable:'در مسیر یادگیری است و نیازمند تمرین و یادآوری بیشتر می‌باشد.',
+          needsWork:'نیازمند توجه ویژه و همراهی نزدیک‌تر در خانه و کلاس است.'
+        };
+        KARNAME_STRUCTURE[sec][ck].subs.forEach(function(sub){data[ck][sub]={grade:g,note:noteMap[g]};});
+      }
+    });
+    kRow={student_id:sid,term_id:termId,data:data,highlights:'تلاش و انگیزه مثبت در فعالیت‌های کلاسی',teacher_message:'فرزند عزیزم، از کوشش تو سپاسگزارم.',published:false,approved_by_admin:false};
+    await sb.from('karnames').upsert(kRow,{onConflict:'student_id,term_id'});
+  }
+
+  var html='<div style="background:#fef3c7;padding:10px;border-radius:10px;font-size:.8rem;margin-bottom:10px">وضعیت انتشار برای اولیا: <b>'+(kRow.published?'✅ منتشر شده در پنل ولی':'🔒 پیش‌نویس (هنوز برای ولی نمایش داده نمی‌شود)')+'</b> | تأیید مدیر: <b>'+(kRow.approved_by_admin?'✅ امضا شده':'⏳ در انتظار')+'</b></div>';
+  if(meta.type==='comprehensive'){
+    html+='<div class="field"><label>⭐ نقاط قوت برجسته</label><textarea id="okHi">'+escapeHtml(kRow.highlights||'')+'</textarea></div>';
+    html+='<div class="field"><label>💬 پیام اختصاصی مربی</label><textarea id="okMsg">'+escapeHtml(kRow.teacher_message||'')+'</textarea></div>';
+  }
+  html+='<div class="btn-row">'+
+    '<button class="btn primary" onclick="saveOnlineKarnameMeta(\''+sid+'\',\''+termId+'\',false)">💾 ذخیره پیش‌نویس</button>'+
+    '<button class="btn gold" onclick="saveOnlineKarnameMeta(\''+sid+'\',\''+termId+'\',true)">📢 ذخیره و انتشار در پنل اولیا</button>'+
+  '</div>';
+  openModal('📄 کارنمای آنلاین '+meta.name, html);
+}
+
+async function saveOnlineKarnameMeta(sid,termId,publish){
+  var hiEl=document.getElementById('okHi'), msgEl=document.getElementById('okMsg');
+  var upd={published:publish,updated_at:new Date().toISOString()};
+  if(hiEl)upd.highlights=hiEl.value;
+  if(msgEl)upd.teacher_message=msgEl.value;
+  await sb.from('karnames').update(upd).eq('student_id',sid).eq('term_id',termId);
+  showToast(publish?'✅ کارنما در پنل اولیا منتشر شد':'💾 پیش‌نویس ذخیره شد','success');
+  closeModal({target:{id:'modal'}});
+}
+
+/* DAILY REPORT PUBLISHER (TO EITAA + PARENT PANEL) */
+function renderMentorReportPublisher(el){
+  var cls=MY_CLASSES[0]||{name:'',grade:''};
+  var defaultTxt='🌸 گزارش روزانه کلاس '+cls.grade+' '+cls.name+' 🌸\n📅 '+getJalaliString()+'\n\nامروز هم با انرژی و نشاط در کنار فرزندان عزیزمان بودیم:\n1️⃣ [فعالیت اول]\n2️⃣ [فعالیت دوم]\n\n#گزارش_روزانه #پیام_مربی #امنیت_روانی #استقلال';
+  el.innerHTML='<div class="card"><div class="card-title">📢 انتشار گزارش روزانه کلاسی</div><p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">این گزارش هم برای ایتا آماده می‌شود و هم با زدن دکمه انتشار، مستقیماً در <b>پنل همه‌ی اولیای کلاس</b> نمایش داده می‌شود.</p><div class="field"><textarea id="onlineDailyRep" style="min-height:200px">'+defaultTxt+'</textarea></div><div class="btn-row"><button class="btn primary" onclick="publishClassReportOnline()">📢 انتشار در پنل اولیا</button><button class="btn success" onclick="window.open(\'https://eitaa.com/share/url?text=\'+encodeURIComponent(document.getElementById(\'onlineDailyRep\').value),\'_blank\')">📤 ارسال به ایتا</button></div></div>';
+}
+
+async function publishClassReportOnline(){
+  var body=(document.getElementById('onlineDailyRep').value||'').trim();
+  if(!body)return;
+  var res=await sb.from('class_reports').insert({class_id:SELECTED_CLASS_ID,mentor_id:CURRENT_USER.id,date_str:getJalaliString(),body:body});
+  if(res.error){showToast('خطا (مطمئن شوید جدول class_reports ساخته شده است): '+res.error.message,'error');return;}
+  showToast('✅ گزارش در پنل اولیای کلاس منتشر شد','success');
+}
+
+/* MENTOR EXPERIENCES (PRIVATE) */
+async function renderMentorExperiences(el){
+  var res=await sb.from('experiences').select('*').eq('mentor_id',CURRENT_USER.id).order('created_at',{ascending:false});
+  var html='<div class="card"><div class="card-title">✍️ دفتر تجربه‌نگاری خصوصی مربی</div><div class="field"><input id="onExpTitle" placeholder="عنوان تجربه..."></div><div class="field"><textarea id="onExpBody" placeholder="شرح تجربه تربیتی یا آموزشی..."></textarea></div><button class="btn primary" onclick="saveOnlineExperience()">☁️ ثبت تجربه</button></div>';
+  (res.data||[]).forEach(function(e){
+    html+='<div class="card"><b>💡 '+escapeHtml(e.title)+'</b> <small style="color:var(--muted)">('+escapeHtml(e.date_str||'')+')</small><p style="font-size:.85rem;margin-top:6px;white-space:pre-wrap">'+escapeHtml(e.body)+'</p></div>';
+  });
+  el.innerHTML=html;
+}
+async function saveOnlineExperience(){
+  var t=(document.getElementById('onExpTitle').value||'').trim(), b=(document.getElementById('onExpBody').value||'').trim();
+  if(!t||!b)return;
+  await sb.from('experiences').insert({mentor_id:CURRENT_USER.id,title:t,body:b,date_str:getJalaliString()});
+  showToast('✓ تجربه ثبت شد','success');
+  renderMentorExperiences(document.getElementById('mentorContent'));
+}
+
+/* MIGRATE V14 OFFLINE JSON TO SUPABASE */
+function renderMentorSyncView(el){
+  el.innerHTML='<div class="card"><div class="card-title">☁️ انتقال اطلاعات از نسخه آفلاین (نسخه ۱۴)</div><p style="font-size:.84rem;color:var(--muted);margin-bottom:12px">اگر قبلاً در نسخه آفلاین اطلاعات متربیان و مشاهدات را ثبت کرده‌اید، فایل بکاپ JSON آن را انتخاب کنید تا همه‌ی ۱۳ متربی و مشاهداتشان یک‌جا وارد دیتابیس آنلاین شوند.</p><button class="btn gold" onclick="document.getElementById(\'v14BackupInput\').click()">📂 انتخاب فایل بکاپ (backup-morabbi.json)</button></div>';
+}
+async function importV14JsonToCloud(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=async function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      if(!data.students)throw new Error('فایل نامعتبر');
+      showToast('در حال انتقال اطلاعات به فضای ابری...','info');
+      for(var sid in data.students){
+        var st=data.students[sid];
+        var insSt=await sb.from('students').insert({
+          full_name:st.name, short_name:st.short, color:st.color||'#059669',
+          class_id:SELECTED_CLASS_ID, parent_profile:st.parentProfile||{}
+        }).select().single();
+        if(insSt.data && st.observations && st.observations.length){
+          var obsRows=st.observations.map(function(o){
+            return {student_id:insSt.data.id,mentor_id:CURRENT_USER.id,type:o.type||'tarbiyati',description:o.description,date_key:o.dateKey||getJalaliKey(),date_str:o.dateStr||''};
+          });
+          await sb.from('observations').insert(obsRows);
+        }
+      }
+      await loadMentorData();
+      showToast('✅ انتقال کامل با موفقیت انجام شد!','success');
+      switchMentorView('dash');
+    }catch(err){showToast('خطا در انتقال: '+err.message,'error');}
+  };
+  r.readAsText(f); ev.target.value='';
+}
+
+/* ═══════════ ROLE 2: ADMIN / VICE-PRINCIPAL LOGIC ═══════════ */
+function switchAdminView(view,btn){
+  if(btn){document.querySelectorAll('#adminPanel .nav-pill').forEach(function(p){p.classList.remove('active');});btn.classList.add('active');}
+  var el=document.getElementById('adminContent');
+  if(view==='overview') renderAdminOverview(el);
+  else if(view==='karnames') renderAdminKarnames(el);
+  else if(view==='classes') renderAdminClassesAndParents(el);
+}
+
+async function renderAdminOverview(el){
+  var clsRes=await sb.from('classes').select('*');
+  var stRes=await sb.from('students').select('*');
+  var obsRes=await sb.from('observations').select('*');
+  var karRes=await sb.from('karnames').select('*').eq('approved_by_admin',false);
+
+  el.innerHTML='<div class="stats-grid">'+
+    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">تعداد کلاس‌ها</div><div class="stat-value">'+toFa((clsRes.data||[]).length)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کل دانش‌آموزان</div><div class="stat-value">'+toFa((stRes.data||[]).length)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کل مشاهدات ثبت‌شده</div><div class="stat-value">'+toFa((obsRes.data||[]).length)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#f59e0b"><div class="stat-label">کارنماهای در انتظار امضا</div><div class="stat-value">'+toFa((karRes.data||[]).length)+'</div></div>'+
+  '</div><div class="card"><div class="card-title">🏛️ راهنمای پنل مدیریت و معاونت</div><p style="font-size:.85rem;color:var(--muted)">از تب <b>«تأیید و امضای کارنماها»</b> می‌توانید کارنماهای صادره توسط مربیان را بررسی و امضای دیجیتال مدیر را ثبت کنید. از تب <b>«مدیریت کلاس‌ها و اولیا»</b> نیز می‌توانید حساب‌های کاربری اولیا را به دانش‌آموزان متصل کنید.</p></div>';
+}
+
+async function renderAdminKarnames(el){
+  var res=await sb.from('karnames').select('*, students(full_name)').order('updated_at',{ascending:false});
+  var html='<div class="card"><div class="card-title">✅ بررسی و امضای دیجیتال کارنماها</div>';
+  if(!(res.data||[]).length){html+='<p style="color:var(--muted)">هنوز کارنمایی ثبت نشده است.</p></div>';el.innerHTML=html;return;}
+  res.data.forEach(function(k){
+    var stName=(k.students&&k.students.full_name)||'دانش‌آموز';
+    var termObj=KARNAME_TYPES.filter(function(t){return t.id===k.term_id;})[0];
+    html+='<div class="rc-row"><div><b>'+escapeHtml(stName)+'</b> — کارنمای '+(termObj?termObj.name:k.term_id)+'<div style="font-size:.75rem;color:var(--muted)">انتشار برای ولی: '+(k.published?'بله':'خیر')+' | امضای مدیر: '+(k.approved_by_admin?'✅ تایید شده':'⏳ در انتظار')+'</div></div>'+
+    (!k.approved_by_admin?'<button class="btn purple" style="font-size:.76rem" onclick="approveKarnameByAdmin(\''+k.id+'\')">✍️ تأیید و امضای مدیر</button>':'<span class="badge b-purple">امضا شده ✓</span>')+'</div>';
+  });
+  html+='</div>'; el.innerHTML=html;
+}
+
+async function approveKarnameByAdmin(kid){
+  await sb.from('karnames').update({approved_by_admin:true}).eq('id',kid);
+  showToast('✅ کارنما با امضای دیجیتال مدیر تأیید شد','success');
+  renderAdminKarnames(document.getElementById('adminContent'));
+}
+
+async function renderAdminClassesAndParents(el){
+  var stRes=await sb.from('students').select('*').order('full_name');
+  var profRes=await sb.from('profiles').select('*').eq('role','parent');
+  var parents=profRes.data||[];
+
+  var html='<div class="card"><div class="card-title">🔗 اتصال حساب کاربری اولیا به دانش‌آموزان</div><p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">پس از ثبت‌نام ولی در صفحه ورود با نقش «ولی دانش‌آموز»، از اینجا فرزند او را انتخاب کنید تا فقط کارنما و گزارش‌های فرزند خودش را ببیند:</p>';
+  (stRes.data||[]).forEach(function(s){
+    html+='<div class="rc-row"><b>'+escapeHtml(s.full_name)+'</b><select style="padding:6px;border-radius:8px;border:1px solid #cbd5e1;max-width:200px" onchange="linkParentToStudent(\''+s.id+'\',this.value)"><option value="">— انتخاب ولی —</option>';
+    parents.forEach(function(p){
+      html+='<option value="'+p.id+'"'+(s.parent_id===p.id?' selected':'')+'>'+escapeHtml(p.full_name)+' ('+escapeHtml(p.phone||'')+')</option>';
+    });
+    html+='</select></div>';
+  });
+  html+='</div>'; el.innerHTML=html;
+}
+
+async function linkParentToStudent(studentId,parentId){
+  await sb.from('students').update({parent_id:parentId||null}).eq('id',studentId);
+  showToast('✓ اتصال ولی به دانش‌آموز ذخیره شد','success');
+}
+
+/* ═══════════ ROLE 3: PARENT LOGIC ═══════════ */
+async function loadParentDashboard(){
+  var el=document.getElementById('parentContent');
+  var stRes=await sb.from('students').select('*, classes(name,grade)').eq('parent_id',CURRENT_USER.id);
+  var kids=stRes.data||[];
+  if(!kids.length){
+    el.innerHTML='<div class="card" style="text-align:center;padding:30px"><h3>👋 اولیای گرامی خوش آمدید</h3><p style="font-size:.86rem;color:var(--muted);margin-top:8px">حساب کاربری شما با موفقیت ساخته شد. لطفاً به معاونت یا مربی مدرسه اطلاع دهید تا پرونده فرزندتان را به حساب شما متصل کنند.</p></div>';
+    return;
+  }
+
+  var kid=kids[0];
+  var karRes=await sb.from('karnames').select('*').eq('student_id',kid.id).eq('published',true);
+  var repRes=await sb.from('class_reports').select('*').eq('class_id',kid.class_id).order('created_at',{ascending:false}).limit(5);
+
+  var html='<div class="card" style="background:linear-gradient(135deg,#d1fae5,#cffafe)"><h2 style="font-size:1.15rem;color:var(--em-800)">🎓 پرونده تربیتی و آموزشی: '+escapeHtml(kid.full_name)+'</h2><p style="font-size:.82rem;color:#0f766e">کلاس '+escapeHtml((kid.classes&&kid.classes.grade)+' '+(kid.classes&&kid.classes.name))+'</p></div>';
+
+  html+='<div class="card"><div class="card-title">📄 کارنامه‌های منتشرشده</div>';
+  if(!(karRes.data||[]).length) html+='<p style="font-size:.84rem;color:var(--muted)">هنوز کارنامه‌ای برای این دوره منتشر نشده است.</p>';
+  else karRes.data.forEach(function(k){
+    var meta=KARNAME_TYPES.filter(function(t){return t.id===k.term_id;})[0];
+    html+='<div class="rc-row"><div><b>کارنمای '+(meta?meta.name:k.term_id)+'</b> '+(k.approved_by_admin?'<span class="badge b-green">ممهور به امضای مدیر ✓</span>':'')+'</div><button class="btn primary" style="font-size:.78rem" onclick=\'printParentKarname('+JSON.stringify(kid)+','+JSON.stringify(k)+')\'>🖨️ مشاهده و چاپ PDF</button></div>';
+  });
+  html+='</div>';
+
+  html+='<div class="card"><div class="card-title">📢 آخرین گزارش‌های روزانه کلاس</div>';
+  if(!(repRes.data||[]).length) html+='<p style="font-size:.84rem;color:var(--muted)">هنوز گزارشی ثبت نشده است.</p>';
+  else repRes.data.forEach(function(r){
+    html+='<div class="obs-item"><small style="color:var(--em-700);font-weight:800">📅 '+escapeHtml(r.date_str||'')+'</small><div style="white-space:pre-wrap;font-size:.85rem;margin-top:6px">'+escapeHtml(r.body)+'</div></div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function printParentKarname(kid,k){
+  var meta=KARNAME_TYPES.filter(function(t){return t.id===k.term_id;})[0]||{name:k.term_id,type:'monthly'};
+  var isComp=meta.type==='comprehensive';
+  var h='<div style="font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;padding:15px">';
+  h+='<h2 style="text-align:center;color:#059669;border-bottom:2px solid #059669;padding-bottom:10px">کارنمای آموزشی و تربیتی — '+meta.name+'</h2>';
+  h+='<p style="margin:10px 0"><b>نام دانش‌آموز:</b> '+escapeHtml(kid.full_name)+'</p>';
+  ['amoozeshi','tarbiyati'].forEach(function(sec){
+    h+='<h3 style="background:#d1fae5;padding:6px 10px;border-radius:8px;margin-top:12px">'+(sec==='amoozeshi'?'📖 بخش آموزشی':'🧭 بخش تربیتی')+'</h3>';
+    for(var ck in KARNAME_STRUCTURE[sec]){
+      var cat=KARNAME_STRUCTURE[sec][ck], cd=(k.data&&k.data[ck])||{};
+      h+='<b>'+escapeHtml(cat.name)+'</b><table style="width:100%;border-collapse:collapse;font-size:.82rem;margin:6px 0"><thead><tr style="background:#f8fafc"><th style="border:1px solid #cbd5e1;padding:6px">هدف / محور</th><th style="border:1px solid #cbd5e1;padding:6px">توصیف عملکرد</th><th style="border:1px solid #cbd5e1;padding:6px">نتیجه</th></tr></thead><tbody>';
+      cat.subs.forEach(function(sub){
+        var sd=cd[sub]||{};
+        h+='<tr><td style="border:1px solid #cbd5e1;padding:6px">'+escapeHtml(sub)+'</td><td style="border:1px solid #cbd5e1;padding:6px">'+escapeHtml(sd.note||'—')+'</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:800">'+(sd.grade?GRADE_LABELS[sd.grade]:'—')+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    }
+  });
+  if(isComp){
+    if(k.highlights) h+='<div style="background:#fef3c7;padding:10px;border-radius:8px;margin-top:10px"><b>⭐ نقاط قوت:</b> '+escapeHtml(k.highlights)+'</div>';
+    if(k.teacher_message) h+='<div style="background:#d1fae5;padding:10px;border-radius:8px;margin-top:10px"><b>💬 پیام مربی:</b> '+escapeHtml(k.teacher_message)+'</div>';
+    h+='<div style="display:flex;justify-content:space-between;margin-top:30px;text-align:center"><div>امضای مربی ✓</div><div>امضای ولی</div><div>'+(k.approved_by_admin?'امضای دیجیتال مدیر مدرسه ✅':'امضای مدیر مدرسه')+'</div></div>';
+  }
+  h+='</div>';
+  document.getElementById('printArea').innerHTML=h;
+  setTimeout(function(){window.print();},150);
+}
+
+/* ═══════════ BOOT ═══════════ */
+document.addEventListener('DOMContentLoaded', async function(){
+  if(initSupabaseClient()){
+    var sess=await sb.auth.getSession();
+    if(sess.data&&sess.data.session&&sess.data.session.user){
+      await bootUserSession(sess.data.session.user);
+    }
+  }
+});
+</script>
+</body>
+</html>
