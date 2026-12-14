@@ -220,7 +220,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
       </div>
       <div class="field">
         <label>رمز عبور</label>
-        <input type="password" id="loginPass" placeholder="حداقل ۶ کاراکتر" dir="ltr">
+        <div style="display:flex;gap:6px"><input type="password" id="loginPass" placeholder="حداقل ۶ کاراکتر" dir="ltr" style="flex:1"><button type="button" class="btn ghost" style="padding:0 12px" onclick="togglePassVis('loginPass',this)" title="نمایش/مخفی کردن رمز">👁️</button></div>
       </div>
       <div id="lastUserHint" class="hidden" style="font-size:.76rem;color:#0f766e;background:#f0fdfa;padding:6px 10px;border-radius:9px;margin-bottom:10px"></div>
       <button class="btn primary" id="btnLoginSubmit" style="width:100%;padding:12px;font-size:.95rem" onclick="handleLogin()">🚀 ورود به سامانه</button>
@@ -243,14 +243,14 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
       </div>
       <div class="field">
         <label>رمز عبور دلخواه (حداقل ۶ حرف/عدد)</label>
-        <input type="password" id="regPass" placeholder="******" dir="ltr">
+        <div style="display:flex;gap:6px"><input type="password" id="regPass" placeholder="******" dir="ltr" style="flex:1"><button type="button" class="btn ghost" style="padding:0 12px" onclick="togglePassVis('regPass',this)" title="نمایش/مخفی کردن رمز">👁️</button></div>
       </div>
       <button class="btn primary" style="width:100%;padding:12px;font-size:.95rem" onclick="handleRegister()">✨ ثبت درخواست عضویت</button>
     </div>
 
     <div style="margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center">
       <button class="btn ghost" style="font-size:.75rem;padding:6px 10px" onclick="openSupabaseConfigModal()">⚙️ تنظیم اتصال Supabase</button>
-      <div style="display:flex;align-items:center;gap:6px"><span class="ver-pill">نسخه ۶</span><button class="btn ghost" style="font-size:.7rem;padding:4px 8px" onclick="forceRefreshAppCache()" title="بروزرسانی کش">🔄 آپدیت</button><span id="connStatus" style="font-size:.72rem;color:var(--muted)">...</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><span class="ver-pill">نسخه ۷</span><button class="btn ghost" style="font-size:.7rem;padding:4px 8px" onclick="forceRefreshAppCache()" title="بروزرسانی کش">🔄 آپدیت</button><span id="connStatus" style="font-size:.72rem;color:var(--muted)">...</span></div>
     </div>
   </div>
 </div>
@@ -261,7 +261,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
     <div class="topbar-brand">
       <span>🎓 مدرسه شیخ بهایی</span>
       <span id="userRoleBadge" class="role-pill rp-mentor">مربی</span>
-      <span class="ver-pill">v6</span>
+      <span class="ver-pill">v7</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <div id="adminDualSwitcher" class="hidden" style="display:flex;gap:4px;background:#f1f5f9;padding:3px;border-radius:10px">
@@ -614,7 +614,7 @@ function startVoice(targetId){
 }
 
 /* ═══════════ SUPABASE CONFIG & AUTH ═══════════ */
-function cleanSupabaseUrl(url){return String(url||'').trim().replace(/\/+$/,'');}
+function cleanSupabaseUrl(url){return String(url||'').trim().replace(/\/(rest|auth|storage)\/v1.*$/i,'').replace(/\/+$/,'');}
 var _loadedScripts={};
 function loadScriptOnce(url){
   if(_loadedScripts[url]) return _loadedScripts[url];
@@ -641,7 +641,7 @@ async function forceRefreshAppCache(){
     }
   }catch(e){}
   var base=location.href.split('?')[0];
-  location.replace(base+'?v=6&t='+Date.now());
+  location.replace(base+'?v=7&t='+Date.now());
 }
 
 function initSupabaseClient(){
@@ -680,7 +680,7 @@ function openMyAccountModal(){
     '<div><b>نام و نام خانوادگی:</b> '+escapeHtml((CURRENT_PROFILE&&CURRENT_PROFILE.full_name)||'')+'</div>'+
     '<div><b>نام کاربری جهت ورود:</b> <code dir="ltr" style="background:#fff;padding:2px 8px;border-radius:6px;font-weight:900">'+escapeHtml(shortUser)+'</code></div>'+
     '<div><b>شناسه ایمیل داخلی:</b> <code dir="ltr" style="font-size:.76rem">'+escapeHtml(loginEmail)+'</code></div>'+
-    '<button class="btn ghost" style="margin-top:6px;font-size:.75rem;padding:4px 10px" onclick="copyText(''+escapeHtml(shortUser)+'')">📋 کپی نام کاربری جهت یادداشت</button></div>'+
+    '<button class="btn ghost" style="margin-top:6px;font-size:.75rem;padding:4px 10px" onclick="copyText(\''+escapeHtml(shortUser)+'\')">📋 کپی نام کاربری جهت یادداشت</button></div>'+
     '<div class="field"><label>🔑 تعیین رمز عبور جدید (حداقل ۶ کاراکتر)</label><input type="password" id="newAccPass" dir="ltr" placeholder="رمز جدید را وارد کنید..."></div>'+
     '<div class="btn-row"><button class="btn primary" style="flex:1" onclick="changeMyOwnPassword()">💾 ذخیره رمز عبور جدید</button></div>'
   );
@@ -739,6 +739,12 @@ async function handleRegister(){
     await bootUserSession(res.data.user);
   }
 }
+function togglePassVis(inputId,btn){
+  var el=document.getElementById(inputId); if(!el)return;
+  el.type=(el.type==='password'?'text':'password');
+  if(btn) btn.textContent=(el.type==='password'?'👁️':'🙈');
+}
+
 async function handleLogin(){
   if(!sb){openSupabaseConfigModal();return;}
   var rawUser=(document.getElementById('loginUser').value||'').trim(), pass=document.getElementById('loginPass').value||'';
@@ -746,12 +752,23 @@ async function handleLogin(){
   var email=normalizeEmail(rawUser);
   if(!email){showToast('نام کاربری نامعتبر است','error');return;}
   var btn=document.getElementById('btnLoginSubmit');
-  if(btn){btn.disabled=true;btn.textContent='⏳ در حال ورود...';}
-  var res=await sb.auth.signInWithPassword({email:email,password:pass});
-  if(btn){btn.disabled=false;btn.textContent='🚀 ورود به سامانه';}
-  if(res.error){showToast('نام کاربری یا رمز اشتباه است','error');return;}
-  localStorage.setItem('last_login_user',toEn(rawUser));
-  await bootUserSession(res.data.user);
+  if(btn){btn.disabled=true;btn.textContent='⏳ در حال اتصال و ورود...';}
+  try{
+    var res=await sb.auth.signInWithPassword({email:email,password:pass});
+    if(res.error){
+      var m=res.error.message||'';
+      if(/Failed to fetch|NetworkError|fetch/i.test(m)) showToast('❌ خطای اینترنت یا فیلترشکن؛ اتصال به سرور برقرار نشد','error');
+      else if(/Invalid path|URL/i.test(m)) showToast('❌ آدرس Project URL در تنظیمات Supabase اشتباه است','error');
+      else showToast('❌ نام کاربری یا رمز عبور اشتباه است ('+m+')','error');
+      return;
+    }
+    localStorage.setItem('last_login_user',toEn(rawUser));
+    await bootUserSession(res.data.user);
+  }catch(err){
+    showToast('❌ خطای ارتباط با سرور: '+(err.message||err),'error');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='🚀 ورود به سامانه';}
+  }
 }
 async function handleLogout(){
   if(sb) await sb.auth.signOut();
@@ -2099,10 +2116,10 @@ async function renderMentorReportsAndShared(el){
   /* گزارش روزانه با انتخاب لحن سناریومحور و زنده */
   html+='<div class="card"><div class="card-title"><span>🎬 گزارش روزانه زنده و سناریومحور (کانال ایتا و پنل اولیا)</span></div>';
   html+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
-    '<button class="style-chip'+(_reportStyleMode==='scenario'?' active':'')+'" data-rstyle="scenario" onclick="setReportStyleMode('scenario')">🎬 سناریومحور و زنده</button>'+
-    '<button class="style-chip'+(_reportStyleMode==='story'?' active':'')+'" data-rstyle="story" onclick="setReportStyleMode('story')">📖 داستانی و روایی</button>'+
-    '<button class="style-chip'+(_reportStyleMode==='friendly'?' active':'')+'" data-rstyle="friendly" onclick="setReportStyleMode('friendly')">🌷 صمیمی و بلاگری</button>'+
-    '<button class="style-chip'+(_reportStyleMode==='crisp'?' active':'')+'" data-rstyle="crisp" onclick="setReportStyleMode('crisp')">✨ خلاصه و شیک</button></div>';
+    '<button class="style-chip'+(_reportStyleMode==='scenario'?' active':'')+'" data-rstyle="scenario" onclick="setReportStyleMode(\'scenario\')">🎬 سناریومحور و زنده</button>'+
+    '<button class="style-chip'+(_reportStyleMode==='story'?' active':'')+'" data-rstyle="story" onclick="setReportStyleMode(\'story\')">📖 داستانی و روایی</button>'+
+    '<button class="style-chip'+(_reportStyleMode==='friendly'?' active':'')+'" data-rstyle="friendly" onclick="setReportStyleMode(\'friendly\')">🌷 صمیمی و بلاگری</button>'+
+    '<button class="style-chip'+(_reportStyleMode==='crisp'?' active':'')+'" data-rstyle="crisp" onclick="setReportStyleMode(\'crisp\')">✨ خلاصه و شیک</button></div>';
   html+='<div class="field"><div class="text-with-mic"><textarea id="onlineDailyRep" style="min-height:190px">'+escapeHtml(buildConditionalDailyReport())+'</textarea>'+micBtn('onlineDailyRep')+'</div></div>';
   html+='<div class="btn-row"><button class="btn ghost" onclick="copyText(document.getElementById(\'onlineDailyRep\').value)">📋 کپی</button><button class="btn success" onclick="window.open(\'https://eitaa.com/share/url?text=\'+encodeURIComponent(document.getElementById(\'onlineDailyRep\').value),\'_blank\')">📤 ارسال به ایتا</button><button class="btn primary" onclick="publishClassReportOnline()">📢 انتشار در پنل اولیا</button></div></div>';
 
@@ -2493,7 +2510,7 @@ async function renderAdminOverview(el){
     '<div class="stat-card" style="border-top-color:#f59e0b"><div class="stat-label">کارنماهای در انتظار امضا</div><div class="stat-value">'+toFa((karRes.data||[]).length)+'</div></div>'+
     '<div class="stat-card" style="border-top-color:#0891b2"><div class="stat-label">گزارش هفتگی جدید مربیان</div><div class="stat-value">'+toFa((wrRes.data||[]).length)+'</div></div>'+
   '</div>'+
-  '<div class="card" style="border:1.5px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)"><div class="card-title" style="color:#5b21b6"><span>📊 ورود اکسل معاونت آموزش (مربیان، متربیان، نمرات و حضورغیاب)</span><button class="btn purple" onclick="switchAdminView('excel')">📂 باز کردن بخش اکسل</button></div><p style="font-size:.83rem;color:var(--muted)">فایل اکسل معاونت را اینجا وارد کنید تا تمام مربیان، کلاس‌ها، متربیان، نمره‌دهی مربیان و حضور و غیاب یک‌جا ثبت شوند.</p></div>'+
+  '<div class="card" style="border:1.5px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)"><div class="card-title" style="color:#5b21b6"><span>📊 ورود اکسل معاونت آموزش (مربیان، متربیان، نمرات و حضورغیاب)</span><button class="btn purple" onclick="switchAdminView(\'excel\')">📂 باز کردن بخش اکسل</button></div><p style="font-size:.83rem;color:var(--muted)">فایل اکسل معاونت را اینجا وارد کنید تا تمام مربیان، کلاس‌ها، متربیان، نمره‌دهی مربیان و حضور و غیاب یک‌جا ثبت شوند.</p></div>'+
   '<div class="card"><div class="card-title"><span>💾 بکاپ کامل کل مدرسه (ویژه مدیریت)</span><button class="btn purple" onclick="downloadFullCloudBackup(true)">⬇️ دانلود بکاپ کل مدرسه</button></div><p style="font-size:.83rem;color:var(--muted)">شامل اطلاعات تمام کلاس‌ها، متربیان، مشاهدات، کارنماها و ارزیابی‌های کل مدرسه.</p></div>';
 }
 
@@ -3158,8 +3175,11 @@ document.addEventListener('DOMContentLoaded', async function(){
   }
   if(initSupabaseClient()){
     try{
-      var sess=await sb.auth.getSession();
-      if(sess.data&&sess.data.session&&sess.data.session.user){
+      var sess=await Promise.race([
+        sb.auth.getSession(),
+        new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},6000);})
+      ]);
+      if(sess&&sess.data&&sess.data.session&&sess.data.session.user){
         await bootUserSession(sess.data.session.user);
       }
     }catch(e){console.warn('Session restore warning:',e);}
