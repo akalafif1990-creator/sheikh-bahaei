@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sheikh-bahaei-pwa-v1';
+const CACHE_NAME = 'sheikh-bahaei-pwa-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,14 +25,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Never cache non-GET or Supabase API calls
-  if (req.method !== 'GET' || req.url.includes('supabase.co')) {
-    return;
-  }
-
-  // Network-first strategy so updates on GitHub Pages appear immediately
+  if (req.method !== 'GET' || req.url.includes('supabase.co')) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
