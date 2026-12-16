@@ -181,6 +181,19 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .style-chip{padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:800;background:#f0fdfa;color:#0f766e;border:1.5px solid var(--border);transition:all .15s}
 .style-chip.active{background:var(--g-main);color:#fff;border-color:transparent}
 
+
+/* V8 NOTIFICATIONS & CALENDAR & CLEANUP UI */
+.notif-btn{position:relative;padding:5px 10px!important;font-size:.82rem!important}
+.notif-badge{position:absolute;top:-4px;left:-4px;background:#ef4444;color:#fff;font-size:.66rem;font-weight:900;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 6px rgba(239,68,68,.5)}
+.cal-item{background:#fff;border-radius:14px;padding:12px;border:1px solid var(--border);border-right:5px solid var(--em-600);margin-bottom:8px}
+.cal-item.cat-ceremony{border-right-color:#8b5cf6}
+.cal-item.cat-trip{border-right-color:#0891b2}
+.cal-item.cat-meeting{border-right-color:#f59e0b}
+.cal-item.cat-exam{border-right-color:#ef4444}
+.mentor-slot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#fff;border-radius:12px;border:1px solid var(--border);margin-bottom:7px}
+.mentor-slot.linked{background:#ecfdf5;border-right:4px solid #059669}
+.mentor-slot.waiting{background:#fffbeb;border-right:4px solid #f59e0b}
+
 #printArea{display:none}
 @media print{
   body > *:not(#printArea){display:none!important}
@@ -250,7 +263,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
     <div style="margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center">
       <button class="btn ghost" style="font-size:.75rem;padding:6px 10px" onclick="openSupabaseConfigModal()">⚙️ تنظیم اتصال Supabase</button>
-      <div style="display:flex;align-items:center;gap:6px"><span class="ver-pill">نسخه ۷</span><button class="btn ghost" style="font-size:.7rem;padding:4px 8px" onclick="forceRefreshAppCache()" title="بروزرسانی کش">🔄 آپدیت</button><span id="connStatus" style="font-size:.72rem;color:var(--muted)">...</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><span class="ver-pill">نسخه ۸</span><button class="btn ghost" style="font-size:.7rem;padding:4px 8px" onclick="forceRefreshAppCache()" title="بروزرسانی کش">🔄 آپدیت</button><span id="connStatus" style="font-size:.72rem;color:var(--muted)">...</span></div>
     </div>
   </div>
 </div>
@@ -261,7 +274,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
     <div class="topbar-brand">
       <span>🎓 مدرسه شیخ بهایی</span>
       <span id="userRoleBadge" class="role-pill rp-mentor">مربی</span>
-      <span class="ver-pill">v7</span>
+      <span class="ver-pill">v8</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <div id="adminDualSwitcher" class="hidden" style="display:flex;gap:4px;background:#f1f5f9;padding:3px;border-radius:10px">
@@ -269,6 +282,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
         <button id="btnModeMentor" class="btn ghost" style="padding:4px 9px;font-size:.74rem" onclick="setAdminDualMode('mentor')">👨‍🏫 مربی</button>
       </div>
       <button id="pwaTopBtn" class="btn gold hidden" style="padding:6px 10px;font-size:.75rem" onclick="triggerPWAInstall()">📲 نصب اپ</button>
+      <button class="btn ghost notif-btn" id="notifBellBtn" onclick="openNotificationsModal()" title="اعلانات و یادآوری‌ها">🔔<span id="notifBadge" class="notif-badge hidden">0</span></button>
       <button class="btn ghost" style="padding:5px 9px;font-size:.74rem" onclick="openMyAccountModal()" title="مشاهده نام کاربری و تغییر رمز">🔐 <span id="userNameTop">حساب من</span></button>
       <button class="btn ghost" style="padding:5px 8px;font-size:.74rem" onclick="forceRefreshAppCache()" title="دریافت آخرین نسخه و پاکسازی کش">🔄</button>
       <button class="btn danger" style="padding:6px 11px;font-size:.76rem" onclick="handleLogout()">خروج</button>
@@ -322,8 +336,9 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
         <button class="nav-pill" data-av="karnames" onclick="switchAdminView('karnames',this)">✅ بررسی و امضای کارنماها</button>
         <button class="nav-pill" data-av="reports" onclick="switchAdminView('reports',this)">📋 گزارش‌های هفتگی و جلسات</button>
         <button class="nav-pill" data-av="users" onclick="switchAdminView('users',this)">👥 تأیید کاربران و اتصال اولیا</button>
+        <button class="nav-pill" data-av="calendar" onclick="switchAdminView('calendar',this)">📅 تقویم مدرسه</button>
         <button class="nav-pill" data-av="ann" onclick="switchAdminView('ann',this)">📢 اطلاعیه‌های مدرسه</button>
-        <button class="nav-pill" data-av="excel" onclick="switchAdminView('excel',this)">📊 ورود اکسل و ارزیابی مربیان</button>
+        <button class="nav-pill" data-av="excel" onclick="switchAdminView('excel',this)">📊 اکسل حضورغیاب و انضباط</button>
       </div>
       <div id="adminContent"></div>
     </div>
@@ -339,7 +354,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 <input type="file" id="v14BackupInput" accept=".json" class="hidden" onchange="importBackupJsonToCloud(event)">
 <input type="file" id="lessonMultiFileInput" accept=".html,.htm,.docx,.pdf" class="hidden" onchange="handleSmartLessonUpload(event)">
-<input type="file" id="adminExcelInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleAdminExcelFile(event)">
+<input type="file" id="adminExcelInput" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" onchange="handleAdminExcelFile(event)">
 <input type="file" id="expOnlyBackupInput" accept=".json" class="hidden" onchange="importExperiencesOnlyFromJson(event)">
 
 <div id="modal" class="modal hidden" onclick="closeModal(event)">
@@ -358,8 +373,8 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 'use strict';
 
 /* ═══════════ SUPABASE CONFIGURATION ═══════════ */
-var DEFAULT_SUPABASE_URL = 'https://gkbohxlyquutxulnjkxr.supabase.co';
-var DEFAULT_SUPABASE_KEY = 'sb_publishable_2DdXFVgRjZ-HvWdEWQHPXQ_eTbhzMbf';
+var DEFAULT_SUPABASE_URL = '';
+var DEFAULT_SUPABASE_KEY = '';
 
 var sb = null;
 var CURRENT_USER = null;
@@ -381,6 +396,27 @@ if (window.pdfjsLib) {
 
 var JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 var WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+
+/* ═══════════ OFFICIAL 6 CLASSES & 6 MENTORS ROSTER ═══════════ */
+var OFFICIAL_CLASSES = [
+  {grade:'اول',  excelKey:'اول',  name:'شهید محسن حججی',       mentorName:'سیدمحمدصادق صالحی'},
+  {grade:'دوم',  excelKey:'دوم',  name:'شهید ابراهیم هادی',    mentorName:'محمدرضا روزمه'},
+  {grade:'سوم',  excelKey:'سوم',  name:'شهید آرمان علی وردی',  mentorName:'وحید شیخی'},
+  {grade:'چهارم',excelKey:'چهارم',name:'شهید مرحمت بالازاده',  mentorName:'مهدی غلامی'},
+  {grade:'پنجم', excelKey:'پنجم', name:'شهید مصطفی زمانی نیا', mentorName:'مهدی عبدالملکی'},
+  {grade:'ششم',  excelKey:'ششم',  name:'شهید ابراهیم همت',     mentorName:'رضا وفاپور'}
+];
+var EXCEL_ATT_MONTHS = ['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت'];
+var CAL_CATEGORIES = {
+  occasion:{label:'🎉 مناسبت',cls:'cat-occasion'},
+  ceremony:{label:'🕌 مراسم و جشن',cls:'cat-ceremony'},
+  trip:{label:'🚌 اردو',cls:'cat-trip'},
+  meeting:{label:'🤝 جلسه اولیا/کادر',cls:'cat-meeting'},
+  exam:{label:'📝 آزمون / کارنما',cls:'cat-exam'}
+};
+var _latestNotifications = [];
+var _todayMatrixDone = true;
+
 
 /* ═══════════ KARNAME TYPES: 6 SHORT MONTHLY vs 3 SEASONAL COMPREHENSIVE ═══════════ */
 var KARNAME_TYPES = [
@@ -641,7 +677,7 @@ async function forceRefreshAppCache(){
     }
   }catch(e){}
   var base=location.href.split('?')[0];
-  location.replace(base+'?v=7&t='+Date.now());
+  location.replace(base+'?v=8&t='+Date.now());
 }
 
 function initSupabaseClient(){
@@ -672,16 +708,38 @@ function openForgotCredentialsModal(){
   openModal('🔑 راهنمای بازیابی نام کاربری و رمز عبور', html);
 }
 
+function saveLocalDevicePassword(uid, plainPass){
+  if(!uid || !plainPass) return;
+  try{ localStorage.setItem('sb_local_pw_'+uid, btoa(unescape(encodeURIComponent(plainPass)))); }catch(e){}
+}
+function getLocalDevicePassword(uid){
+  if(!uid) return '';
+  try{
+    var raw=localStorage.getItem('sb_local_pw_'+uid);
+    return raw ? decodeURIComponent(escape(atob(raw))) : '';
+  }catch(e){ return ''; }
+}
+function clearLocalDevicePassword(){
+  if(CURRENT_USER) localStorage.removeItem('sb_local_pw_'+CURRENT_USER.id);
+  showToast('✓ رمز از حافظه این دستگاه پاک شد','info');
+  openMyAccountModal();
+}
+
 function openMyAccountModal(){
   var loginEmail=(CURRENT_USER&&CURRENT_USER.email)||'';
   var shortUser=(CURRENT_PROFILE&&CURRENT_PROFILE.phone)||loginEmail.replace('@madrese.ir','');
-  openModal('🔐 اطلاعات حساب من و تغییر رمز عبور',
+  var savedPw=getLocalDevicePassword(CURRENT_USER&&CURRENT_USER.id);
+  var pwBlock=savedPw
+    ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #99f6e4"><b>🔑 رمز عبور فعلی شما (ذخیره‌شده روی این دستگاه):</b><div style="display:flex;gap:6px;margin-top:5px"><input type="password" id="mySavedPwInput" dir="ltr" readonly value="'+escapeHtml(savedPw)+'" style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-family:monospace"><button type="button" class="btn ghost" style="padding:4px 10px" onclick="togglePassVis(\'mySavedPwInput\',this)">👁️</button><button type="button" class="btn ghost" style="padding:4px 10px" onclick="copyText(document.getElementById(\'mySavedPwInput\').value)">📋</button></div><button type="button" style="font-size:.72rem;color:#b91c1c;margin-top:5px;font-weight:700" onclick="clearLocalDevicePassword()">🗑️ پاک کردن رمز ذخیره‌شده از این دستگاه</button></div>'
+    : '<div style="margin-top:8px;padding:8px 10px;background:#fef3c7;border-radius:8px;font-size:.76rem;color:#92400e">ℹ️ رمز قبلی شما قبل از نسخه ۸ ثبت شده و به دلیل رمزنگاری سرور، قابل خواندن نیست. به‌محض اینکه یک‌بار رمز جدید در کادر پایین ذخیره کنید یا دوباره وارد شوید، رمز شما در همین بخش برای خودتان نمایش داده می‌شود.</div>';
+
+  openModal('🔐 اطلاعات حساب من و رمز عبور',
     '<div style="background:#f0fdfa;padding:12px;border-radius:12px;margin-bottom:12px;font-size:.84rem;line-height:1.9">'+
     '<div><b>نام و نام خانوادگی:</b> '+escapeHtml((CURRENT_PROFILE&&CURRENT_PROFILE.full_name)||'')+'</div>'+
-    '<div><b>نام کاربری جهت ورود:</b> <code dir="ltr" style="background:#fff;padding:2px 8px;border-radius:6px;font-weight:900">'+escapeHtml(shortUser)+'</code></div>'+
+    '<div><b>نام کاربری جهت ورود:</b> <code dir="ltr" style="background:#fff;padding:2px 8px;border-radius:6px;font-weight:900">'+escapeHtml(shortUser)+'</code> <button class="btn ghost" style="font-size:.72rem;padding:2px 8px" onclick="copyText(\''+escapeHtml(shortUser)+'\')">📋 کپی</button></div>'+
     '<div><b>شناسه ایمیل داخلی:</b> <code dir="ltr" style="font-size:.76rem">'+escapeHtml(loginEmail)+'</code></div>'+
-    '<button class="btn ghost" style="margin-top:6px;font-size:.75rem;padding:4px 10px" onclick="copyText(\''+escapeHtml(shortUser)+'\')">📋 کپی نام کاربری جهت یادداشت</button></div>'+
-    '<div class="field"><label>🔑 تعیین رمز عبور جدید (حداقل ۶ کاراکتر)</label><input type="password" id="newAccPass" dir="ltr" placeholder="رمز جدید را وارد کنید..."></div>'+
+    pwBlock + '</div>'+
+    '<div class="field"><label>🔑 تعیین رمز عبور جدید (حداقل ۶ کاراکتر)</label><div style="display:flex;gap:6px"><input type="password" id="newAccPass" dir="ltr" placeholder="رمز جدید را وارد کنید..." style="flex:1"><button type="button" class="btn ghost" style="padding:0 12px" onclick="togglePassVis(\'newAccPass\',this)">👁️</button></div></div>'+
     '<div class="btn-row"><button class="btn primary" style="flex:1" onclick="changeMyOwnPassword()">💾 ذخیره رمز عبور جدید</button></div>'
   );
 }
@@ -691,9 +749,130 @@ async function changeMyOwnPassword(){
   if(p.length<6){showToast('رمز عبور باید حداقل ۶ کاراکتر باشد','error');return;}
   var res=await sb.auth.updateUser({password:p});
   if(res.error){showToast('❌ خطا در تغییر رمز: '+res.error.message,'error');return;}
+  saveLocalDevicePassword(CURRENT_USER.id, p);
   closeModal({target:{id:'modal'}});
-  showToast('✅ رمز عبور شما با موفقیت تغییر یافت! آن را جایی یادداشت کنید','success');
+  showToast('✅ رمز عبور تغییر یافت و در بخش «حساب من» برای خودتان قابل مشاهده است','success');
 }
+
+/* ═══════════ NOTIFICATIONS & DAILY REMINDERS ENGINE ═══════════ */
+function requestBrowserNotifications(){
+  if(!('Notification' in window)){showToast('مرورگر شما از اعلان سیستمی پشتیبانی نمی‌کند','info');return;}
+  Notification.requestPermission().then(function(perm){
+    if(perm==='granted'){
+      showToast('✅ اعلانات روی دستگاه شما فعال شد!','success');
+      try{ new Notification('سامانه مدرسه شیخ بهایی',{body:'یادآوری ماتریس روزانه و اطلاعیه‌ها برای شما فعال شد.',icon:'icon-192.png'}); }catch(e){}
+    }else{
+      showToast('اجازه ارسال اعلان داده نشد','info');
+    }
+  });
+}
+
+function sendLocalBrowserPush(title, body, tagKey){
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  var sentKey='notif_pushed_'+tagKey+'_'+getJalaliKey();
+  if(localStorage.getItem(sentKey)) return;
+  try{
+    new Notification(title,{body:body,icon:'icon-192.png'});
+    localStorage.setItem(sentKey,'1');
+  }catch(e){}
+}
+
+async function refreshNotifications(){
+  if(!CURRENT_USER || !CURRENT_PROFILE) return;
+  var items=[];
+  var role=CURRENT_PROFILE.role;
+  var todayKey=getJalaliKey();
+
+  try{
+    /* رویدادهای تقویم مدرسه برای همه نقش‌ها (فیلترشده با RLS) */
+    var calRes=await sb.from('school_calendar').select('*').order('date_key',{ascending:true}).limit(15);
+    var calEvents=(calRes.data||[]).filter(function(ev){return !ev.date_key || ev.date_key>=todayKey;});
+    calEvents.slice(0,4).forEach(function(ev){
+      var cat=CAL_CATEGORIES[ev.category]||{label:'📅 رویداد'};
+      items.push({icon:'📅',title:cat.label+': '+ev.title,sub:'تاریخ: '+(ev.event_date||ev.date_key||'به زودی'),type:'calendar'});
+    });
+
+    if(role==='mentor' || role==='admin'){
+      /* بررسی انجام ماتریس روزانه مربی */
+      if(MY_STUDENTS.length){
+        var ids=MY_STUDENTS.map(function(s){return s.id;});
+        var dsToday=await sb.from('daily_scores').select('id').in('student_id',ids).eq('date_key',todayKey).limit(1);
+        _todayMatrixDone = (dsToday.data||[]).length > 0;
+        if(!_todayMatrixDone){
+          items.unshift({
+            icon:'⏰',
+            title:'یادآوری ثبت ماتریس روزانه و حضور و غیاب امروز',
+            sub:'هنوز ارزیابی روزانه امروز ('+getJalaliString()+') ثبت نشده است.',
+            actionLabel:'⚡ رفتن به ماتریس امروز',
+            actionJs:"closeModal({target:{id:'modal'}});switchMentorView('daily');"
+          });
+          if(new Date().getHours() >= 11){
+            sendLocalBrowserPush('یادآوری ماتریس روزانه','مربی گرامی، ثبت ماتریس و حضورغیاب امروز کلاس هنوز تکمیل نشده است.','matrix');
+          }
+        }
+      }
+      /* یادآوری بکاپ هفتگی */
+      if(checkBackupReminderNeeded()){
+        items.push({icon:'💾',title:'یادآوری بکاپ هفتگی',sub:'بیش از ۷ روز از آخرین بکاپ گذشته است.',actionLabel:'⬇️ دانلود بکاپ',actionJs:"downloadFullCloudBackup(false)"});
+      }
+    }
+
+    if(role==='admin'){
+      var pRes=await sb.from('profiles').select('id').eq('role','pending');
+      var kRes=await sb.from('karnames').select('id').eq('approved_by_admin',false);
+      var wRes=await sb.from('weekly_reports').select('id').eq('reviewed_by_admin',false);
+      if((pRes.data||[]).length) items.unshift({icon:'🛡️',title:toFa(pRes.data.length)+' کاربر جدید در انتظار تأیید',sub:'برای تعیین نقش (مربی/ولی) وارد بخش کاربران شوید.',actionLabel:'👥 بررسی کاربران',actionJs:"closeModal({target:{id:'modal'}});setAdminDualMode('admin');switchAdminView('users');"});
+      if((kRes.data||[]).length) items.push({icon:'✍️',title:toFa(kRes.data.length)+' کارنما در انتظار بررسی و امضای مدیر',sub:'کارنماها را بررسی، ویرایش و امضا کنید.',actionLabel:'✅ بررسی کارنماها',actionJs:"closeModal({target:{id:'modal'}});setAdminDualMode('admin');switchAdminView('karnames');"});
+      if((wRes.data||[]).length) items.push({icon:'📋',title:toFa(wRes.data.length)+' گزارش هفتگی جدید مربیان',sub:'منتظر مطالعه و ثبت بازخورد مدیریت است.',actionLabel:'📋 مشاهده گزارش‌ها',actionJs:"closeModal({target:{id:'modal'}});setAdminDualMode('admin');switchAdminView('reports');"});
+    }
+
+    if(role==='parent'){
+      var stRes=await sb.from('students').select('id,class_id').eq('parent_id',CURRENT_USER.id);
+      var kid=(stRes.data||[])[0];
+      if(kid){
+        var rrRes=await sb.from('read_receipts').select('item_type,item_id').eq('parent_id',CURRENT_USER.id);
+        var seen={}; (rrRes.data||[]).forEach(function(r){seen[r.item_type+'_'+r.item_id]=true;});
+        var anns=await sb.from('announcements').select('id,title').order('created_at',{ascending:false}).limit(10);
+        var unreadAnns=(anns.data||[]).filter(function(a){return !seen['announcement_'+a.id];});
+        if(unreadAnns.length){
+          items.unshift({icon:'🔔',title:toFa(unreadAnns.length)+' اطلاعیه جدید خوانده‌نشده',sub:unreadAnns[0].title});
+          sendLocalBrowserPush('اطلاعیه جدید مدرسه شیخ بهایی', unreadAnns[0].title, 'ann_'+unreadAnns[0].id);
+        }
+        var pns=await sb.from('parent_notices').select('id,title').eq('student_id',kid.id);
+        var unreadPns=(pns.data||[]).filter(function(n){return !seen['notice_'+n.id];});
+        if(unreadPns.length){
+          items.unshift({icon:'⚠️',title:toFa(unreadPns.length)+' پیام تربیتی/انضباطی مهم',sub:unreadPns[0].title});
+        }
+      }
+    }
+  }catch(e){console.warn('Notif error:',e);}
+
+  _latestNotifications=items;
+  var badge=document.getElementById('notifBadge');
+  if(badge){
+    if(items.length>0){badge.textContent=toFa(items.length);badge.classList.remove('hidden');}
+    else badge.classList.add('hidden');
+  }
+}
+
+function openNotificationsModal(){
+  var notifStatus=('Notification' in window)?Notification.permission:'unsupported';
+  var permBtn=(notifStatus==='default')
+    ? '<div class="pwa-banner" style="margin-bottom:12px"><div class="pwa-banner-text">🔔 برای دریافت یادآوری ماتریس و اطلاعیه‌ها روی گوشی/سیستم، اعلان مرورگر را فعال کنید:</div><button class="pwa-install-btn" onclick="requestBrowserNotifications()">فعال‌سازی اعلان</button></div>'
+    : (notifStatus==='granted'?'<div style="font-size:.76rem;color:#047857;background:#d1fae5;padding:7px 10px;border-radius:10px;margin-bottom:10px">✅ اعلان سیستمی روی این دستگاه فعال است.</div>':'');
+
+  var body=permBtn;
+  if(!_latestNotifications.length){
+    body+='<p style="text-align:center;color:var(--muted);padding:20px;font-size:.86rem">🎉 همه‌چیز مرتب است! اعلان جدیدی ندارید.</p>';
+  }else{
+    _latestNotifications.forEach(function(it){
+      body+='<div class="obs-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><b>'+it.icon+' '+escapeHtml(it.title)+'</b><div style="font-size:.78rem;color:var(--muted);margin-top:3px">'+escapeHtml(it.sub||'')+'</div></div>'+
+        (it.actionLabel?'<button class="btn primary" style="font-size:.74rem;padding:5px 10px" onclick="'+it.actionJs+'">'+it.actionLabel+'</button>':'')+'</div></div>';
+    });
+  }
+  openModal('🔔 مرکز اعلانات و یادآوری‌های هوشمند', body);
+}
+
 function openSupabaseConfigModal(){
   var curUrl=localStorage.getItem('sb_url')||DEFAULT_SUPABASE_URL, curKey=localStorage.getItem('sb_key')||DEFAULT_SUPABASE_KEY;
   openModal('⚙️ تنظیم اتصال Supabase',
@@ -735,6 +914,7 @@ async function handleRegister(){
   if(res.data&&res.data.user){
     /* همیشه به عنوان pending ثبت می‌شود تا امنیت ۱۰۰٪ حفظ شود */
     localStorage.setItem('last_login_user',toEn(rawUser).trim());
+    saveLocalDevicePassword(res.data.user.id, pass);
     await sb.from('profiles').upsert({id:res.data.user.id,full_name:name,role:'pending',phone:toEn(rawUser).trim()});
     await bootUserSession(res.data.user);
   }
@@ -763,6 +943,7 @@ async function handleLogin(){
       return;
     }
     localStorage.setItem('last_login_user',toEn(rawUser));
+    saveLocalDevicePassword(res.data.user.id, pass);
     await bootUserSession(res.data.user);
   }catch(err){
     showToast('❌ خطای ارتباط با سرور: '+(err.message||err),'error');
@@ -812,6 +993,7 @@ async function bootUserSession(user){
   }else if(CURRENT_PROFILE.role==='admin'){
     document.getElementById('adminDualSwitcher').classList.remove('hidden');
     await setAdminDualMode('admin');
+    refreshNotifications();
   }else if(CURRENT_PROFILE.role==='parent'){
     badge.className='role-pill rp-parent'; badge.textContent='👨‍👩‍👧 اولیای گرامی';
     hero.className='hero parent-hero';
@@ -819,6 +1001,7 @@ async function bootUserSession(user){
     document.getElementById('heroSubtitle').textContent='پیگیری وضعیت تربیتی و آموزشی فرزند شما | '+getJalaliString();
     document.getElementById('parentPanel').classList.remove('hidden');
     loadParentDashboard();
+    refreshNotifications();
   }else{
     badge.className='role-pill rp-mentor'; badge.textContent='👨‍🏫 مربی';
     hero.className='hero';
@@ -828,6 +1011,7 @@ async function bootUserSession(user){
     document.getElementById('mentorQuickFab').classList.remove('hidden');
     await loadMentorData();
     switchMentorView('dash');
+    refreshNotifications();
   }
 }
 
@@ -855,6 +1039,7 @@ async function setAdminDualMode(mode){
     document.getElementById('mentorQuickFab').classList.remove('hidden');
     await loadMentorData();
     switchMentorView('dash');
+    refreshNotifications();
   }
 }
 
@@ -909,9 +1094,13 @@ function checkBackupReminderNeeded(){
 function renderMentorDash(el){
   var cls=MY_CLASSES[0]||{name:'—',grade:''};
   var html='';
+  if(!_todayMatrixDone && MY_STUDENTS.length){
+    html+='<div class="pwa-banner" style="background:linear-gradient(135deg,#e0f2fe,#cffafe);border-color:#0891b2"><div class="pwa-banner-text" style="color:#0c4a6e">⏰ <b>یادآوری روزانه:</b> ماتریس و حضورغیاب امروز ('+getJalaliString()+') هنوز ثبت نشده است.</div><button class="pwa-install-btn" style="background:#0891b2" onclick="switchMentorView(\'daily\')">⚡ ثبت ماتریس</button></div>';
+  }
   if(checkBackupReminderNeeded()){
     html+='<div class="pwa-banner"><div class="pwa-banner-text">💾 <b>یادآوری بکاپ هفتگی:</b> بیش از ۷ روز است که فایل پشتیبان دانلود نکرده‌اید. برای اطمینان کامل، یک نسخه ذخیره کنید.</div><button class="pwa-install-btn" onclick="downloadFullCloudBackup(false)">⬇️ دانلود بکاپ</button></div>';
   }
+  html+='<div id="mentorUpcomingCalBox"></div>';
 
   html+='<div class="stats-grid">'+
     '<div class="stat-card"><div class="stat-label">کلاس فعال</div><div class="stat-value" style="font-size:1.05rem">'+escapeHtml(cls.grade+' '+cls.name)+'</div></div>'+
@@ -945,6 +1134,7 @@ function renderMentorDash(el){
   }
   html+='</div>';
   el.innerHTML=html;
+  loadUpcomingCalendarWidget('mentorUpcomingCalBox', SELECTED_CLASS_ID);
 }
 
 function openAddOnlineStudent(){
@@ -1053,6 +1243,25 @@ async function renderActiveStudentView(){
     else ms.slice().reverse().forEach(function(m){
       mh+='<div class="obs-item"><b>📅 '+escapeHtml(m.date||'')+' — '+escapeHtml(m.topic||'')+'</b>'+(m.parentData?'<div style="font-size:.82rem;margin-top:6px;background:#f0fdfa;padding:8px;border-radius:8px;white-space:pre-wrap"><b>داده‌های والدین:</b>\n'+escapeHtml(m.parentData)+'</div>':'')+(m.result?'<div style="font-size:.82rem;margin-top:6px;background:#fef3c7;padding:8px;border-radius:8px;white-space:pre-wrap"><b>نتیجه:</b>\n'+escapeHtml(m.result)+'</div>':'')+'</div>';
     });
+    /* نمایش سوابق دفتر انضباطی معاونت و اطلاعات هویتی/تماس دانش‌آموز */
+    var drRes=await sb.from('discipline_records').select('*').eq('student_id',s.id).order('event_date',{ascending:false});
+    var drs=drRes.data||[];
+    if(drs.length){
+      mh+='<div class="card" style="border-right:4px solid #ef4444"><div class="card-title" style="color:#b91c1c">⚖️ سوابق دفتر انضباطی معاونت ('+toFa(drs.length)+' مورد)</div>';
+      drs.forEach(function(d){
+        mh+='<div class="obs-item"><span class="badge '+(d.record_type==='اخطار'?'b-red':(d.record_type==='دعوت اولیا'?'b-purple':'b-yellow'))+'">'+escapeHtml(d.record_type||'تذکر')+'</span> <small style="color:var(--muted)">📅 '+escapeHtml(d.event_date||'')+'</small><p style="font-size:.83rem;margin-top:4px">'+escapeHtml(d.description||'')+'</p></div>';
+      });
+      mh+='</div>';
+    }
+    var idInfo=s.identity_info||{};
+    if(idInfo.father_name || idInfo.father_phone || idInfo.mother_phone){
+      mh+='<div class="card"><div class="card-title">📞 اطلاعات تماس اولیا (از پرونده مدرسه)</div><div style="font-size:.83rem;line-height:1.9">'+
+        (idInfo.father_name?'<div><b>نام پدر:</b> '+escapeHtml(idInfo.father_name)+'</div>':'')+
+        (idInfo.father_phone?'<div><b>همراه پدر:</b> <code dir="ltr">'+escapeHtml(idInfo.father_phone)+'</code></div>':'')+
+        (idInfo.mother_phone?'<div><b>همراه مادر:</b> <code dir="ltr">'+escapeHtml(idInfo.mother_phone)+'</code></div>':'')+
+        (idInfo.emergency_phone?'<div><b>تماس اضطراری:</b> <code dir="ltr">'+escapeHtml(idInfo.emergency_phone)+'</code></div>':'')+
+      '</div></div>';
+    }
     mh+='</div>'; sub.innerHTML=mh;
   }
 }
@@ -1465,6 +1674,7 @@ async function renderMentorMatrix(el, targetDateKey){
   html+='</div>';
 
   el.innerHTML=html;
+  loadUpcomingCalendarWidget('parentUpcomingCalBox', kid.class_id);
 }
 
 function cycleAttendance(sid){
@@ -2483,7 +2693,7 @@ async function importBackupJsonToCloud(ev){
   r.readAsText(f,'UTF-8'); ev.target.value='';
 }
 
-/* ═══════════ ROLE 2: ADMIN / VICE-PRINCIPAL PANEL ═══════════ */
+/* ═══════════ ROLE 2: ADMIN / VICE-PRINCIPAL PANEL (V8 COMPLETE) ═══════════ */
 function switchAdminView(view){
   document.querySelectorAll('#adminNavPills .nav-pill').forEach(function(p){p.classList.toggle('active',p.dataset.av===view);});
   var el=document.getElementById('adminContent');
@@ -2492,89 +2702,229 @@ function switchAdminView(view){
   else if(view==='karnames') renderAdminKarnamesFull(el);
   else if(view==='reports') renderAdminReportsAndMeetings(el);
   else if(view==='users') renderAdminUsersAndParents(el);
+  else if(view==='calendar') renderAdminCalendarView(el);
   else if(view==='ann') renderAdminAnnouncements(el);
   else if(view==='excel') renderAdminExcelAndMentors(el);
 }
 
 async function renderAdminOverview(el){
-  var clsRes=await sb.from('classes').select('*');
-  var stRes=await sb.from('students').select('*');
-  var pendRes=await sb.from('profiles').select('*').eq('role','pending');
-  var karRes=await sb.from('karnames').select('*').eq('approved_by_admin',false);
-  var wrRes=await sb.from('weekly_reports').select('*').eq('reviewed_by_admin',false);
+  var results=await Promise.all([
+    sb.from('classes').select('*'),
+    sb.from('students').select('*'),
+    sb.from('profiles').select('*').eq('role','pending'),
+    sb.from('karnames').select('*').eq('approved_by_admin',false),
+    sb.from('weekly_reports').select('*').eq('reviewed_by_admin',false),
+    sb.from('discipline_records').select('id')
+  ]);
+  var clsCount=(results[0].data||[]).length;
+  var stCount=(results[1].data||[]).length;
+  var pendCount=(results[2].data||[]).length;
+  var karCount=(results[3].data||[]).length;
+  var wrCount=(results[4].data||[]).length;
+  var discCount=(results[5].data||[]).length;
 
   el.innerHTML='<div class="stats-grid">'+
-    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کلاس‌های فعال</div><div class="stat-value">'+toFa((clsRes.data||[]).length)+'</div></div>'+
-    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کل متربیان مدرسه</div><div class="stat-value">'+toFa((stRes.data||[]).length)+'</div></div>'+
-    '<div class="stat-card" style="border-top-color:#ef4444"><div class="stat-label">کاربران در انتظار تأیید</div><div class="stat-value" style="color:#dc2626">'+toFa((pendRes.data||[]).length)+'</div></div>'+
-    '<div class="stat-card" style="border-top-color:#f59e0b"><div class="stat-label">کارنماهای در انتظار امضا</div><div class="stat-value">'+toFa((karRes.data||[]).length)+'</div></div>'+
-    '<div class="stat-card" style="border-top-color:#0891b2"><div class="stat-label">گزارش هفتگی جدید مربیان</div><div class="stat-value">'+toFa((wrRes.data||[]).length)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کلاس‌های فعال</div><div class="stat-value">'+toFa(clsCount)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#7c3aed"><div class="stat-label">کل متربیان مدرسه</div><div class="stat-value">'+toFa(stCount)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#ef4444"><div class="stat-label">کاربران در انتظار تأیید</div><div class="stat-value" style="color:#dc2626">'+toFa(pendCount)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#f59e0b"><div class="stat-label">کارنماهای در انتظار امضا</div><div class="stat-value">'+toFa(karCount)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#0891b2"><div class="stat-label">گزارش هفتگی جدید</div><div class="stat-value">'+toFa(wrCount)+'</div></div>'+
+    '<div class="stat-card" style="border-top-color:#dc2626"><div class="stat-label">موارد دفتر انضباطی</div><div class="stat-value">'+toFa(discCount)+'</div></div>'+
   '</div>'+
-  '<div class="card" style="border:1.5px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)"><div class="card-title" style="color:#5b21b6"><span>📊 ورود اکسل معاونت آموزش (مربیان، متربیان، نمرات و حضورغیاب)</span><button class="btn purple" onclick="switchAdminView(\'excel\')">📂 باز کردن بخش اکسل</button></div><p style="font-size:.83rem;color:var(--muted)">فایل اکسل معاونت را اینجا وارد کنید تا تمام مربیان، کلاس‌ها، متربیان، نمره‌دهی مربیان و حضور و غیاب یک‌جا ثبت شوند.</p></div>'+
+  '<div class="card" style="border:1.5px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)"><div class="card-title" style="color:#5b21b6"><span>📊 همگام‌سازی ماهانه اکسل حضورغیاب و انضباط معاونت (.xlsm / .xlsx)</span><button class="btn purple" onclick="switchAdminView(\'excel\')">📂 باز کردن بخش اکسل</button></div><p style="font-size:.83rem;color:var(--muted)">هر ماه فایل اکسل معاونت را اینجا بارگذاری کنید تا ۱۰۴ دانش‌آموز، آمار جدید حضور و غیاب ماه‌به‌ماه و موارد جدید دفتر انضباطی به‌طور خودکار و بدون تکرار محاسبه و ثبت شوند.</p></div>'+
+  '<div class="card"><div class="card-title"><span>📅 تقویم اجرایی و مناسبت‌های مدرسه</span><button class="btn ghost" onclick="switchAdminView(\'calendar\')">📅 مدیریت تقویم</button></div><div id="adminUpcomingCalBox"></div></div>'+
   '<div class="card"><div class="card-title"><span>💾 بکاپ کامل کل مدرسه (ویژه مدیریت)</span><button class="btn purple" onclick="downloadFullCloudBackup(true)">⬇️ دانلود بکاپ کل مدرسه</button></div><p style="font-size:.83rem;color:var(--muted)">شامل اطلاعات تمام کلاس‌ها، متربیان، مشاهدات، کارنماها و ارزیابی‌های کل مدرسه.</p></div>';
+  loadUpcomingCalendarWidget('adminUpcomingCalBox', null);
+}
+
+/* ═══════════ ADMIN: OFFICIAL 6 CLASSES + DELETE FAKE/DUPLICATE CLASSES & STUDENTS ═══════════ */
+async function seedOfficialSixClasses(){
+  showToast('در حال بررسی و ساخت ۶ کلاس رسمی مدرسه...','info');
+  var clsRes=await sb.from('classes').select('*');
+  var existing=clsRes.data||[];
+  var created=0;
+  for(var i=0;i<OFFICIAL_CLASSES.length;i++){
+    var oc=OFFICIAL_CLASSES[i];
+    var found=existing.some(function(c){
+      return normFaName(c.name)===normFaName(oc.name) || (normFaName(c.grade)===normFaName(oc.grade) && normFaName(c.name).indexOf(normFaName(oc.name.split(' ').slice(-1)[0]))!==-1);
+    });
+    if(!found){
+      var ins=await sb.from('classes').insert({grade:oc.grade,name:oc.name,mentor_id:null});
+      if(!ins.error) created++;
+    }
+  }
+  showToast(created>0?('✅ '+toFa(created)+' کلاس رسمی جدید ساخته شد'):'✅ هر ۶ کلاس رسمی از قبل وجود دارند','success');
+  renderAdminClassesFull(document.getElementById('adminContent'));
 }
 
 async function renderAdminClassesFull(el){
-  var clsRes=await sb.from('classes').select('*, profiles(full_name,phone)');
-  var stRes=await sb.from('students').select('*').order('full_name');
-  var mentRes=await sb.from('profiles').select('*').in('role',['mentor','admin']);
-  var classes=clsRes.data||[], students=stRes.data||[], mentors=mentRes.data||[];
+  var results=await Promise.all([
+    sb.from('classes').select('*, profiles(full_name,phone)').order('grade'),
+    sb.from('students').select('*').order('full_name'),
+    sb.from('profiles').select('*').in('role',['mentor','admin'])
+  ]);
+  var classes=results[0].data||[], students=results[1].data||[], mentors=results[2].data||[];
 
-  var html='<div class="card"><div class="card-title"><span>🏫 مدیریت کلاس‌ها و مربیان</span><button class="btn purple" style="font-size:.76rem" onclick="openCreateClassModal()">➕ ساخت کلاس جدید</button></div>';
-  classes.forEach(function(c){
-    var cStudents=students.filter(function(s){return s.class_id===c.id;});
-    html+='<div class="rc-section"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px"><b>🏫 پایه '+escapeHtml((c.grade||'')+' — کلاس '+(c.name||''))+' ('+toFa(cStudents.length)+' متربی)</b>'+
-      '<div><small>مربی کلاس: </small><select style="padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1" onchange="assignMentorToClass(\''+c.id+'\',this.value)"><option value="">— انتخاب مربی —</option>'+
-      mentors.map(function(m){return '<option value="'+m.id+'"'+(c.mentor_id===m.id?' selected':'')+'>'+escapeHtml(m.full_name)+'</option>';}).join('')+
-      '</select></div></div>';
-    html+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
-    cStudents.forEach(function(s){
-      html+='<button class="btn ghost" style="font-size:.75rem;padding:5px 10px" onclick="openAdminInspectStudent(\''+s.id+'\')">🎓 '+escapeHtml(s.full_name)+'</button>';
+  /* شناسایی خودکار کلاس‌های تکراری هم‌پایه */
+  var gradeCounts={};
+  classes.forEach(function(c){ var gk=normFaName(c.grade||'نامشخص'); gradeCounts[gk]=(gradeCounts[gk]||0)+1; });
+  var dupGrades=Object.keys(gradeCounts).filter(function(k){return gradeCounts[k]>1;});
+
+  var html='';
+  if(dupGrades.length){
+    html+='<div class="db-alert"><b>⚠️ کلاس تکراری شناسایی شد:</b> در پایه‌های ('+dupGrades.join('، ')+') بیش از یک کلاس وجود دارد. اگر یکی از آن‌ها فیک یا تکراری است، می‌توانید با دکمه <b>«🗑️ حذف کلاس»</b> کنار همان کلاس، به‌طور کامل پاکش کنید.</div>';
+  }
+
+  html+='<div class="card"><div class="card-title"><span>🏫 مدیریت کلاس‌ها، مربیان و پاکسازی موارد فیک</span>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" style="font-size:.75rem" onclick="seedOfficialSixClasses()">✨ ساخت خودکار ۶ کلاس رسمی</button><button class="btn purple" style="font-size:.75rem" onclick="openCreateClassModal()">➕ کلاس جدید</button></div></div>';
+
+  if(!classes.length){
+    html+='<p style="color:var(--muted);font-size:.85rem">کلاسی وجود ندارد. روی دکمه <b>«✨ ساخت خودکار ۶ کلاس رسمی»</b> بزنید.</p>';
+  }else{
+    classes.forEach(function(c){
+      var cStudents=students.filter(function(s){return s.class_id===c.id;});
+      var oc=OFFICIAL_CLASSES.filter(function(x){return normFaName(x.name)===normFaName(c.name) || normFaName(x.grade)===normFaName(c.grade);})[0];
+      var expectedMentor=oc?oc.mentorName:'';
+      var isDup=gradeCounts[normFaName(c.grade||'نامشخص')]>1;
+
+      html+='<div class="rc-section"'+(isDup?' style="border:1.5px solid #ef4444;background:#fef2f2"':'')+'><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
+        '<div><b>🏫 پایه '+escapeHtml((c.grade||'')+' — کلاس '+(c.name||''))+' ('+toFa(cStudents.length)+' متربی)</b>'+(expectedMentor?' <span class="badge b-blue">مربی رسمی: '+escapeHtml(expectedMentor)+'</span>':'')+(isDup?' <span class="badge b-red">تکراری؟</span>':'')+'</div>'+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select style="padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:.78rem" onchange="assignMentorToClass(\''+c.id+'\',this.value)"><option value="">— مربی متصل‌شده —</option>'+
+        mentors.map(function(m){return '<option value="'+m.id+'"'+(c.mentor_id===m.id?' selected':'')+'>'+escapeHtml(m.full_name)+'</option>';}).join('')+
+        '</select><button class="btn danger" style="padding:4px 9px;font-size:.72rem" onclick="deleteClassAdmin(\''+c.id+'\',\''+escapeHtml(c.name)+'\','+cStudents.length+')">🗑️ حذف کلاس</button></div></div>';
+
+      html+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+      if(!cStudents.length) html+='<small style="color:var(--muted)">بدون متربی</small>';
+      else cStudents.forEach(function(s){
+        html+='<button class="btn ghost" style="font-size:.75rem;padding:5px 10px" onclick="openAdminInspectStudent(\''+s.id+'\')">🎓 '+escapeHtml(s.full_name)+'</button>';
+      });
+      html+='</div></div>';
     });
-    html+='</div></div>';
-  });
+  }
   html+='</div>';
   el.innerHTML=html;
 }
 
+async function deleteClassAdmin(cid, clsName, stCount){
+  var msg='آیا مطمئن هستید که کلاس «'+clsName+'» '+(stCount>0?('به‌همراه '+toFa(stCount)+' متربی داخل آن '):'')+'به‌طور کامل حذف شود؟\nاین عمل قابل بازگشت نیست!';
+  if(!confirm(msg)) return;
+  if(stCount>0 && !confirm('تأیید دوم: همه‌ی متربیان و سوابق داخل کلاس «'+clsName+'» حذف شوند؟')) return;
+  var res=await sb.from('classes').delete().eq('id',cid);
+  if(res.error){showToast('❌ خطا در حذف کلاس: '+res.error.message,'error');return;}
+  if(SELECTED_CLASS_ID===cid) SELECTED_CLASS_ID=null;
+  showToast('✅ کلاس «'+clsName+'» به‌طور کامل حذف شد','success');
+  renderAdminClassesFull(document.getElementById('adminContent'));
+}
+
 function openCreateClassModal(){
-  openModal('➕ ساخت کلاس جدید','<div class="field"><label>پایه تحصیلی</label><input id="ncGrade" placeholder="مثلاً: اول"></div><div class="field"><label>نام کلاس</label><input id="ncName" placeholder="مثلاً: شهید حججی"></div><div class="btn-row"><button class="btn purple" onclick="saveNewClassAdmin()">💾 ایجاد کلاس</button></div>');
+  openModal('➕ ساخت کلاس جدید','<div class="field"><label>پایه تحصیلی</label><input id="ncGrade" placeholder="مثلاً: اول"></div><div class="field"><label>نام کلاس</label><input id="ncName" placeholder="مثلاً: شهید محسن حججی"></div><div class="btn-row"><button class="btn purple" onclick="saveNewClassAdmin()">💾 ایجاد کلاس</button></div>');
 }
 async function saveNewClassAdmin(){
   var g=document.getElementById('ncGrade').value.trim(), n=document.getElementById('ncName').value.trim();
   if(!n)return;
-  await sb.from('classes').insert({grade:g,name:n,mentor_id:CURRENT_USER.id});
+  await sb.from('classes').insert({grade:g,name:n,mentor_id:null});
   closeModal({target:{id:'modal'}}); switchAdminView('classes'); showToast('✅ کلاس ایجاد شد','success');
 }
 async function assignMentorToClass(cid,mid){
   await sb.from('classes').update({mentor_id:mid||null}).eq('id',cid);
-  showToast('✅ مربی کلاس تغییر کرد','success');
+  showToast('✅ مربی کلاس ذخیره شد','success');
 }
 
 async function openAdminInspectStudent(sid){
-  var stRes=await sb.from('students').select('*').eq('id',sid).single();
-  var obsRes=await sb.from('observations').select('*').eq('student_id',sid).order('date_key',{ascending:false});
-  var s=stRes.data, obs=obsRes.data||[];
-  var html='<div style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px;font-size:.84rem;white-space:pre-wrap"><b>🧭 تحلیل مزاج و روان‌شناسی لحظه‌ای:</b>\n'+escapeHtml(buildLocalMizajAnalysis(s,obs))+'</div>';
-  if(s.ai_analysis) html+='<div style="background:#ede9fe;padding:12px;border-radius:12px;margin-bottom:10px;font-size:.82rem;white-space:pre-wrap;max-height:220px;overflow:auto"><b>🤖 تحلیل جامع ذخیره‌شده مربی:</b>\n'+escapeHtml(s.ai_analysis)+'</div>';
-  html+='<b>📝 آخرین مشاهدات ('+toFa(obs.length)+'):</b>';
-  obs.slice(0,12).forEach(function(o){
+  var results=await Promise.all([
+    sb.from('students').select('*').eq('id',sid).single(),
+    sb.from('observations').select('*').eq('student_id',sid).order('date_key',{ascending:false}),
+    sb.from('discipline_records').select('*').eq('student_id',sid).order('event_date',{ascending:false})
+  ]);
+  var s=results[0].data, obs=results[1].data||[], discs=results[2].data||[];
+  if(!s)return;
+
+  var att=(s.mazaj&&s.mazaj.excel_attendance)||null;
+  var idInfo=s.identity_info||{};
+
+  var html='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'+
+    '<button class="btn warning" style="font-size:.75rem" onclick="openAdminInviteLetterModal(\''+s.id+'\')">✉️ چاپ نامه دعوت اولیا</button>'+
+    '<button class="btn danger" style="font-size:.75rem" onclick="deleteStudentAdmin(\''+s.id+'\',\''+escapeHtml(s.full_name)+'\')">🗑️ حذف این متربی (فیک/تکراری)</button></div>';
+
+  if(att){
+    html+='<div style="background:#f0fdfa;padding:10px 12px;border-radius:12px;margin-bottom:10px;border:1px solid var(--border);font-size:.82rem"><b>📅 آمار حضور و غیاب (از اکسل معاونت):</b><br>'+escapeHtml(att.summary||'')+'</div>';
+  }
+  if(idInfo.national_id||idInfo.father_name||idInfo.father_phone||idInfo.address){
+    html+='<div style="background:#f8fafc;padding:10px 12px;border-radius:12px;margin-bottom:10px;border:1px solid #e2e8f0;font-size:.8rem;line-height:1.85"><b>🪪 اطلاعات هویتی و تماس:</b><br>'+
+      (idInfo.national_id?'کد ملی: <code dir="ltr">'+escapeHtml(idInfo.national_id)+'</code> | ':'')+
+      (idInfo.father_name?'نام پدر: '+escapeHtml(idInfo.father_name)+' | ':'')+
+      (idInfo.birth_date?'تولد: '+escapeHtml(idInfo.birth_date):'')+
+      '<br>'+(idInfo.father_phone?'همراه پدر: <code dir="ltr">'+escapeHtml(idInfo.father_phone)+'</code> | ':'')+
+      (idInfo.mother_phone?'همراه مادر: <code dir="ltr">'+escapeHtml(idInfo.mother_phone)+'</code>':'')+
+      (idInfo.address?'<br>نشانی: '+escapeHtml(idInfo.address):'')+'</div>';
+  }
+  if(discs.length){
+    html+='<div style="background:#fef2f2;padding:10px 12px;border-radius:12px;margin-bottom:10px;border:1px solid #fecaca"><b>⚖️ سوابق دفتر انضباطی ('+toFa(discs.length)+' مورد):</b>';
+    discs.forEach(function(d){
+      html+='<div class="obs-item" style="margin-top:6px"><span class="badge '+(d.record_type==='اخطار'?'b-red':'b-yellow')+'">'+escapeHtml(d.record_type||'تذکر')+'</span> <small>'+escapeHtml(d.event_date||'')+'</small><p style="font-size:.82rem;margin-top:4px">'+escapeHtml(d.description)+'</p></div>';
+    });
+    html+='</div>';
+  }
+  html+='<div style="background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:10px;font-size:.83rem;white-space:pre-wrap"><b>🧭 تحلیل مزاج و روان‌شناسی لحظه‌ای:</b>\n'+escapeHtml(buildLocalMizajAnalysis(s,obs))+'</div>';
+  if(s.ai_analysis) html+='<div style="background:#ede9fe;padding:12px;border-radius:12px;margin-bottom:10px;font-size:.82rem;white-space:pre-wrap;max-height:200px;overflow:auto"><b>🤖 تحلیل جامع ذخیره‌شده مربی:</b>\n'+escapeHtml(s.ai_analysis)+'</div>';
+  html+='<b>📝 آخرین مشاهدات مربی ('+toFa(obs.length)+'):</b>';
+  obs.slice(0,10).forEach(function(o){
     html+='<div class="obs-item" style="margin-top:6px"><span class="badge '+(o.type==='amoozeshi'?'b-green':'b-yellow')+'">'+(o.type==='amoozeshi'?'آموزشی':'تربیتی')+'</span> <small>'+escapeHtml(o.date_str||o.date_key)+'</small><p style="font-size:.83rem;margin-top:4px">'+escapeHtml(o.description)+'</p></div>';
   });
   openModal('🏛️ پرونده نظارتی: '+escapeHtml(s.full_name), html);
 }
 
-/* بررسی، ویرایش و امضای کامل کارنماها توسط مدیر */
+async function deleteStudentAdmin(sid, fullName){
+  if(!confirm('آیا مطمئن هستید که متربی «'+fullName+'» به‌طور کامل حذف شود؟')) return;
+  var res=await sb.from('students').delete().eq('id',sid);
+  if(res.error){showToast('❌ خطا در حذف: '+res.error.message,'error');return;}
+  closeModal({target:{id:'modal'}});
+  showToast('✅ متربی حذف شد','success');
+  renderAdminClassesFull(document.getElementById('adminContent'));
+}
+
+async function openAdminInviteLetterModal(sid){
+  var stRes=await sb.from('students').select('*, classes(grade,name)').eq('id',sid).single();
+  var s=stRes.data; if(!s)return;
+  var clsLabel=((s.classes&&s.classes.grade)+' '+(s.classes&&s.classes.name))||'';
+  openModal('✉️ صدور و چاپ نامه دعوت اولیا',
+    '<div class="field"><label>دانش‌آموز</label><input value="'+escapeHtml(s.full_name+' — پایه '+clsLabel)+'" readonly></div>'+
+    '<div class="field"><label>موضوع دعوت (انضباطی / آموزشی / غیبت)</label><textarea id="invTopic" placeholder="مثلاً: بررسی وضعیت تأخیرهای مکرر و هماهنگی تربیتی..."></textarea></div>'+
+    '<div class="form-row"><div class="field"><label>روز و تاریخ جلسه</label><input id="invDay" placeholder="مثلاً: سه‌شنبه ۲۵ آذر"></div><div class="field"><label>ساعت</label><input id="invTime" placeholder="مثلاً: ۱۰:۳۰ صبح"></div></div>'+
+    '<div class="field"><label>نام امضاکننده (معاونت/مدیر)</label><input id="invSigner" value="معاونت آموزش — موسوی"></div>'+
+    '<div class="btn-row"><button class="btn purple" style="flex:1" onclick="printInviteLetter(\''+escapeHtml(s.full_name)+'\',\''+escapeHtml(clsLabel)+'\')">🖨️ چاپ نامه رسمی PDF</button></div>'
+  );
+}
+function printInviteLetter(stName, clsLabel){
+  var topic=document.getElementById('invTopic').value.trim()||'بررسی امور آموزشی و تربیتی';
+  var day=document.getElementById('invDay').value.trim()||'________';
+  var tm=document.getElementById('invTime').value.trim()||'________';
+  var signer=document.getElementById('invSigner').value.trim()||'معاونت آموزش';
+  var h='<div style="font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;padding:30px;border:2px solid #059669;border-radius:16px;line-height:2.2;color:#0f172a">'+
+    '<div style="text-align:center;font-weight:900;font-size:1.1rem">بسمه تعالی</div>'+
+    '<div style="text-align:center;color:#047857;font-weight:800;margin-bottom:16px">مدرسه مسجدمحور شیخ بهایی — دعوت‌نامه رسمی اولیا</div>'+
+    '<div style="text-align:left;font-size:.85rem">تاریخ: '+getJalaliString()+'</div>'+
+    '<p style="margin-top:14px"><b>والدین گرامی دانش‌آموز '+escapeHtml(stName)+' (کلاس '+escapeHtml(clsLabel)+')</b></p>'+
+    '<p>با سلام و احترام؛ به استحضار می‌رساند جهت بررسی و هم‌افزایی مشترک در خصوص موضوع زیر:</p>'+
+    '<div style="background:#fef3c7;border-right:4px solid #f59e0b;padding:12px;border-radius:8px;margin:12px 0;font-weight:700">'+escapeHtml(topic)+'</div>'+
+    '<p>خواهشمند است روز <b>'+escapeHtml(day)+'</b> ساعت <b>'+escapeHtml(tm)+'</b> در دفتر مدرسه حضور به هم رسانید.</p>'+
+    '<p>پیشاپیش از همراهی و دغدغه‌مندی شما سپاسگزاریم.</p>'+
+    '<div style="text-align:left;margin-top:36px;padding-left:30px"><b>با احترام<br>'+escapeHtml(signer)+'</b></div></div>';
+  document.getElementById('printArea').innerHTML=h;
+  setTimeout(function(){window.print();},150);
+}
+
+/* ═══════════ BUG 1 FIX: FULL KARNAME EDITING & APPROVAL BY ADMIN/DEPUTY ═══════════ */
 async function renderAdminKarnamesFull(el){
   var res=await sb.from('karnames').select('*, students(full_name)').order('updated_at',{ascending:false});
-  var html='<div class="card"><div class="card-title">✅ بازدید کامل، ویرایش و امضای دیجیتال کارنماها</div>';
+  var html='<div class="card"><div class="card-title">✅ بازدید کامل، ویرایش تمام محورها و امضای دیجیتال کارنماها</div>';
   if(!(res.data||[]).length){html+='<p style="color:var(--muted)">کارنمایی ثبت نشده است.</p></div>';el.innerHTML=html;return;}
   res.data.forEach(function(k){
     var stName=(k.students&&k.students.full_name)||'دانش‌آموز';
     var termObj=KARNAME_TYPES.filter(function(t){return t.id===k.term_id;})[0];
     html+='<div class="rc-row"><div><b>'+escapeHtml(stName)+'</b> — کارنمای '+(termObj?termObj.name:k.term_id)+
-      '<div style="font-size:.75rem;color:var(--muted)">انتشار برای ولی: '+(k.published?'بله':'خیر')+' | امضای مدیر: '+(k.approved_by_admin?'✅ تاییدشده':'⏳ در انتظار')+'</div></div>'+
-      '<div style="display:flex;gap:6px"><button class="btn ghost" style="font-size:.75rem" onclick="openAdminReviewKarnameModal(\''+k.id+'\')">👁️ بازدید و ویرایش</button>'+
+      '<div style="font-size:.75rem;color:var(--muted)">انتشار برای ولی: '+(k.published?'✅ بله':'🔒 خیر')+' | امضای مدیر: '+(k.approved_by_admin?'✅ تاییدشده':'⏳ در انتظار')+'</div></div>'+
+      '<div style="display:flex;gap:6px"><button class="btn ghost" style="font-size:.75rem" onclick="openAdminReviewKarnameModal(\''+k.id+'\')">✏️ بازدید و ویرایش کامل</button>'+
       (!k.approved_by_admin?'<button class="btn purple" style="font-size:.75rem" onclick="approveKarnameByAdmin(\''+k.id+'\')">✍️ امضای مدیر</button>':'<span class="badge b-purple">امضا شده ✓</span>')+'</div></div>';
   });
   html+='</div>'; el.innerHTML=html;
@@ -2582,45 +2932,92 @@ async function renderAdminKarnamesFull(el){
 
 async function openAdminReviewKarnameModal(kid){
   var res=await sb.from('karnames').select('*, students(*)').eq('id',kid).single();
+  if(res.error||!res.data){showToast('خطا در خواندن کارنما','error');return;}
   var k=res.data, st=k.students;
   var meta=KARNAME_TYPES.filter(function(t){return t.id===k.term_id;})[0]||{name:k.term_id,type:'monthly'};
   var isComp=meta.type==='comprehensive';
   window._karnamePrintStore[k.id]={kid:st,k:k};
 
-  var html='<div class="btn-row" style="margin-bottom:10px"><button class="btn success" onclick="printKarnameByStoreKey(\''+k.id+'\')">🖨️ مشاهده فرم چاپی / PDF</button></div>';
+  var html='<div class="btn-row" style="margin-top:0;margin-bottom:10px">'+
+    '<button class="btn success" onclick="printKarnameByStoreKey(\''+k.id+'\')">🖨️ پیش‌نمایش و چاپ PDF</button>'+
+    '<label style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;padding:6px 12px;border-radius:10px;font-size:.8rem;font-weight:800;cursor:pointer"><input type="checkbox" id="admKPub"'+(k.published?' checked':'')+'> منتشرشده در پنل اولیا</label></div>';
+
   if(isComp){
-    html+='<div class="field"><label>⭐ نقاط قوت برجسته (قابل ویرایش توسط مدیریت)</label><textarea id="admKHi">'+escapeHtml(k.highlights||'')+'</textarea></div>';
+    html+='<div class="field"><label>📅 خلاصه حضور و غیاب فصل (قابل ویرایش)</label><input id="admKAtt" value="'+escapeHtml(k.attendance_summary||'')+'"></div>';
+    html+='<div class="field"><label>⭐ نقاط قوت برجسته (قابل ویرایش)</label><textarea id="admKHi">'+escapeHtml(k.highlights||'')+'</textarea></div>';
+    html+='<div class="field"><label>🌱 برنامه رشد و توصیه به اولیا (قابل ویرایش)</label><textarea id="admKGrow">'+escapeHtml(k.growth_advice||'')+'</textarea></div>';
     html+='<div class="field"><label>💬 پیام مربی (قابل ویرایش)</label><textarea id="admKMsg">'+escapeHtml(k.teacher_message||'')+'</textarea></div>';
   }
+
+  /* ویرایش کامل همه‌ی محورها و زیرمحورهای آموزشی و تربیتی توسط مدیریت */
   ['amoozeshi','tarbiyati'].forEach(function(sec){
-    html+='<div class="rc-section"><h4>'+(sec==='amoozeshi'?'📖 بخش آموزشی':'🧭 بخش تربیتی')+'</h4>';
+    html+='<h4 style="margin:12px 0 6px;color:#5b21b6">'+(sec==='amoozeshi'?'📖 بخش آموزشی (قابل ویرایش)':'🧭 بخش تربیتی (قابل ویرایش)')+'</h4>';
     for(var ck in KARNAME_STRUCTURE[sec]){
       var cat=KARNAME_STRUCTURE[sec][ck], cd=(k.data&&k.data[ck])||{};
-      html+='<b>'+escapeHtml(cat.name)+'</b>';
+      html+='<div class="rc-section"><b style="font-size:.84rem;color:#0f766e">'+escapeHtml(cat.name)+'</b>';
       cat.subs.forEach(function(sub){
-        var sd=cd[sub]||{};
-        html+='<div class="rc-row"><span>'+escapeHtml(sub)+': <small style="color:var(--muted)">'+escapeHtml(sd.note||'—')+'</small></span><span class="badge b-green">'+(sd.grade?GRADE_LABELS[sd.grade]:'—')+'</span></div>';
+        var fid='admkf_'+ck+'_'+sub.replace(/[^a-zA-Z0-9آ-ی]/g,'');
+        var sd=cd[sub]||{grade:'',note:''};
+        html+='<div style="margin:6px 0;padding:8px;background:#fff;border-radius:10px;border:1px solid #e2e8f0">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px"><label style="font-size:.78rem;font-weight:800;margin:0">'+escapeHtml(sub)+'</label>'+
+          '<select id="'+fid+'_g" style="width:155px;padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:.78rem"><option value="">— نتیجه —</option>'+
+          ['excellent','good','acceptable','needsWork'].map(function(g){return '<option value="'+g+'"'+(sd.grade===g?' selected':'')+'>'+GRADE_LABELS[g]+'</option>';}).join('')+
+          '</select></div>'+
+          '<input id="'+fid+'_n" value="'+escapeHtml(sd.note||'')+'" placeholder="توضیحات عملکرد..." style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #cbd5e1;font-size:.8rem"></div>';
       });
+      html+='</div>';
     }
-    html+='</div>';
   });
-  html+='<div class="btn-row">';
-  if(isComp) html+='<button class="btn primary" onclick="saveAdminKarnameEdits(\''+k.id+'\')">💾 ذخیره ویرایش مدیریت</button>';
-  html+='<button class="btn purple" onclick="approveKarnameByAdmin(\''+k.id+'\');closeModal({target:{id:\'modal\'}})">✍️ تأیید نهایی و امضای دیجیتال مدیر</button></div>';
-  openModal('🏛️ بررسی کارنمای '+meta.name+' — '+escapeHtml(st.full_name), html);
+
+  html+='<div class="btn-row">'+
+    '<button class="btn primary" onclick="saveAdminKarnameEdits(\''+k.id+'\','+isComp+',false)">💾 ذخیره ویرایش مدیریت</button>'+
+    '<button class="btn purple" style="flex:1" onclick="saveAdminKarnameEdits(\''+k.id+'\','+isComp+',true)">✍️ ذخیره ویرایش + امضای دیجیتال مدیر</button></div>';
+  openModal('🏛️ ویرایش و بررسی کارنمای '+meta.name+' — '+escapeHtml(st.full_name), html);
 }
 
-async function saveAdminKarnameEdits(kid){
-  var hi=document.getElementById('admKHi').value, msg=document.getElementById('admKMsg').value;
-  await sb.from('karnames').update({highlights:hi,teacher_message:msg}).eq('id',kid);
-  showToast('✅ ویرایش مدیر ذخیره شد','success');
+async function saveAdminKarnameEdits(kid, isComp, alsoApprove){
+  var data={};
+  ['amoozeshi','tarbiyati'].forEach(function(sec){
+    for(var ck in KARNAME_STRUCTURE[sec]){
+      data[ck]={};
+      KARNAME_STRUCTURE[sec][ck].subs.forEach(function(sub){
+        var fid='admkf_'+ck+'_'+sub.replace(/[^a-zA-Z0-9آ-ی]/g,'');
+        var g=(document.getElementById(fid+'_g')||{}).value||'';
+        var n=(document.getElementById(fid+'_n')||{}).value||'';
+        if(g||n) data[ck][sub]={grade:g,note:n};
+      });
+    }
+  });
+  var pubEl=document.getElementById('admKPub');
+  var upd={
+    data:data,
+    published:pubEl?pubEl.checked:false,
+    updated_at:new Date().toISOString()
+  };
+  if(isComp){
+    upd.attendance_summary=(document.getElementById('admKAtt')||{}).value||'';
+    upd.highlights=(document.getElementById('admKHi')||{}).value||'';
+    upd.growth_advice=(document.getElementById('admKGrow')||{}).value||'';
+    upd.teacher_message=(document.getElementById('admKMsg')||{}).value||'';
+  }
+  if(alsoApprove) upd.approved_by_admin=true;
+
+  var res=await sb.from('karnames').update(upd).eq('id',kid).select('*, students(*)').single();
+  if(res.error){showToast('❌ خطا در ذخیره ویرایش: '+res.error.message,'error');return;}
+  if(res.data) window._karnamePrintStore[kid]={kid:res.data.students,k:res.data};
+  showToast(alsoApprove?'✅ ویرایش ذخیره و کارنما با امضای دیجیتال مدیر تأیید شد':'✅ تمام ویرایش‌های مدیریت ذخیره شد','success');
+  if(alsoApprove) closeModal({target:{id:'modal'}});
+  renderAdminKarnamesFull(document.getElementById('adminContent'));
 }
+
 async function approveKarnameByAdmin(kid){
-  await sb.from('karnames').update({approved_by_admin:true}).eq('id',kid);
+  var res=await sb.from('karnames').update({approved_by_admin:true}).eq('id',kid);
+  if(res.error){showToast('خطا: '+res.error.message,'error');return;}
   showToast('✅ کارنما با امضای دیجیتال مدیر تأیید شد','success');
   renderAdminKarnamesFull(document.getElementById('adminContent'));
 }
 
+/* ═══════════ ADMIN: REPORTS & STAFF MEETINGS ═══════════ */
 async function renderAdminReportsAndMeetings(el){
   var wrRes=await sb.from('weekly_reports').select('*, profiles(full_name), classes(name,grade)').order('created_at',{ascending:false});
   var smRes=await sb.from('staff_meetings').select('*').order('created_at',{ascending:false});
@@ -2648,42 +3045,194 @@ async function reviewWeeklyReport(wid){
   renderAdminReportsAndMeetings(document.getElementById('adminContent'));
 }
 
+/* ═══════════ ADMIN: OFFICIAL 6 MENTORS APPROVAL SLOTS + DELETE FAKE USERS + LINK PARENTS ═══════════ */
 async function renderAdminUsersAndParents(el){
-  var profRes=await sb.from('profiles').select('*').order('created_at',{ascending:false});
-  var stRes=await sb.from('students').select('*').order('full_name');
-  var profiles=profRes.data||[], students=stRes.data||[];
+  var results=await Promise.all([
+    sb.from('profiles').select('*').order('created_at',{ascending:false}),
+    sb.from('students').select('*').order('full_name'),
+    sb.from('classes').select('*')
+  ]);
+  var profiles=results[0].data||[], students=results[1].data||[], classes=results[2].data||[];
   var parents=profiles.filter(function(p){return p.role==='parent';});
 
-  var html='<div class="card" style="border:1.5px solid #ef4444"><div class="card-title" style="color:#b91c1c">🛡️ تأیید کاربران جدید و تعیین سطح دسترسی</div>';
-  profiles.forEach(function(p){
-    html+='<div class="rc-row"><div><b>'+escapeHtml(p.full_name)+'</b> <small dir="ltr">('+escapeHtml(p.phone||'')+')</small></div>'+
-      '<select style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1" onchange="changeUserRoleAdmin(\''+p.id+'\',this.value)">'+
-      '<option value="pending"'+(p.role==='pending'?' selected':'')+'>⏳ در انتظار تایید (بدون دسترسی)</option>'+
-      '<option value="parent"'+(p.role==='parent'?' selected':'')+'>👨‍👩‍👧 ولی دانش‌آموز</option>'+
-      '<option value="mentor"'+(p.role==='mentor'?' selected':'')+'>👨‍🏫 مربی کلاس</option>'+
-      '<option value="admin"'+(p.role==='admin'?' selected':'')+'>🏛️ مدیر / معاونت</option>'+
-      '</select></div>';
+  /* ۱. جایگاه رسمی ۶ مربی مدرسه جهت تأیید و اتصال سریع */
+  var html='<div class="card" style="border:1.5px solid #059669;background:linear-gradient(135deg,#ecfdf5,#f0fdfa)"><div class="card-title" style="color:#065f46"><span>👨‍🏫 جایگاه ۶ مربی رسمی مدرسه (تأیید و اتصال سریع به کلاس)</span><button class="btn ghost" style="font-size:.74rem" onclick="seedOfficialSixClasses()">🏫 ساخت ۶ کلاس رسمی</button></div>'+
+    '<p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">به محض اینکه هر یک از ۶ مربی در اپلیکیشن ثبت‌نام کرد، از منوی روبه‌روی نامش حساب او را انتخاب کنید تا هم‌زمان <b>نقش مربی فعال شود</b> و <b>به کلاس خودش متصل گردد</b>:</p>';
+
+  OFFICIAL_CLASSES.forEach(function(oc){
+    var clsObj=classes.filter(function(c){return normFaName(c.name)===normFaName(oc.name) || normFaName(c.grade)===normFaName(oc.grade);})[0];
+    var linkedProf=(clsObj&&clsObj.mentor_id)?profiles.filter(function(p){return p.id===clsObj.mentor_id;})[0]:null;
+    html+='<div class="mentor-slot '+(linkedProf?'linked':'waiting')+'"><div><b>👨‍🏫 '+escapeHtml(oc.mentorName)+'</b> <span class="badge b-blue">پایه '+escapeHtml(oc.grade)+' — '+escapeHtml(oc.name)+'</span>'+
+      '<div style="font-size:.74rem;color:'+(linkedProf?'#047857':'#92400e')+';margin-top:2px">'+(linkedProf?('✅ متصل و فعال: '+escapeHtml(linkedProf.full_name)+' ('+escapeHtml(linkedProf.phone||'')+')'):'⏳ در انتظار ثبت‌نام و تأیید توسط مدیریت')+'</div></div>';
+    if(clsObj){
+      html+='<select style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:.76rem;max-width:210px" onchange="approveUserAsOfficialMentor(this.value,\''+clsObj.id+'\',\''+escapeHtml(oc.mentorName)+'\')">'+
+        '<option value="">— انتخاب و تأیید حساب مربی —</option>'+
+        profiles.map(function(p){return '<option value="'+p.id+'"'+(clsObj.mentor_id===p.id?' selected':'')+'>'+escapeHtml(p.full_name)+' ['+(p.role==='pending'?'⏳ جدید':p.role)+']</option>';}).join('')+'</select>';
+    }else{
+      html+='<span class="badge b-yellow">ابتدا ۶ کلاس را بسازید</span>';
+    }
+    html+='</div>';
   });
   html+='</div>';
 
+  /* ۲. مدیریت همه‌ی کاربران + حذف کامل حساب‌های فیک */
+  html+='<div class="card" style="border:1.5px solid #ef4444"><div class="card-title" style="color:#b91c1c">🛡️ تأیید کاربران جدید، تعیین نقش و حذف کاربران فیک ('+toFa(profiles.length)+' کاربر)</div>';
+  profiles.forEach(function(p){
+    var isMe=(CURRENT_USER && p.id===CURRENT_USER.id);
+    html+='<div class="rc-row"><div><b>'+escapeHtml(p.full_name)+'</b> <small dir="ltr">('+escapeHtml(p.phone||'')+')</small>'+(isMe?' <span class="badge b-purple">شما</span>':'')+'</div>'+
+      '<div style="display:flex;gap:6px;align-items:center"><select style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:.78rem" onchange="changeUserRoleAdmin(\''+p.id+'\',this.value)">'+
+      '<option value="pending"'+(p.role==='pending'?' selected':'')+'>⏳ در انتظار تایید</option>'+
+      '<option value="parent"'+(p.role==='parent'?' selected':'')+'>👨‍👩‍👧 ولی دانش‌آموز</option>'+
+      '<option value="mentor"'+(p.role==='mentor'?' selected':'')+'>👨‍🏫 مربی کلاس</option>'+
+      '<option value="admin"'+(p.role==='admin'?' selected':'')+'>🏛️ مدیر / معاونت</option>'+
+      '</select>'+(!isMe?'<button class="btn danger" style="padding:5px 9px;font-size:.74rem" onclick="deleteFakeUserAdmin(\''+p.id+'\',\''+escapeHtml(p.full_name)+'\')" title="حذف کامل کاربر فیک">🗑️</button>':'')+'</div></div>';
+  });
+  html+='</div>';
+
+  /* ۳. اتصال اولیا به فرزندان */
   html+='<div class="card"><div class="card-title">🔗 اتصال حساب اولیای تاییدشده به فرزندانشان</div>';
   students.forEach(function(s){
-    html+='<div class="rc-row"><b>'+escapeHtml(s.full_name)+'</b><select style="padding:6px;border-radius:8px;border:1px solid #cbd5e1;max-width:220px" onchange="linkParentToStudent(\''+s.id+'\',this.value)"><option value="">— انتخاب ولی —</option>';
+    html+='<div class="rc-row"><b>'+escapeHtml(s.full_name)+'</b><select style="padding:6px;border-radius:8px;border:1px solid #cbd5e1;max-width:220px;font-size:.78rem" onchange="linkParentToStudent(\''+s.id+'\',this.value)"><option value="">— انتخاب ولی —</option>';
     parents.forEach(function(p){html+='<option value="'+p.id+'"'+(s.parent_id===p.id?' selected':'')+'>'+escapeHtml(p.full_name)+' ('+escapeHtml(p.phone||'')+')</option>';});
     html+='</select></div>';
   });
   html+='</div>';
   el.innerHTML=html;
 }
+
+async function approveUserAsOfficialMentor(uid, cid, officialName){
+  if(!uid) return;
+  /* اگر کاربر admin نیست، نقشش را mentor کن؛ اگر خود مدیر است نقش admin را حفظ کن */
+  var pRes=await sb.from('profiles').select('role').eq('id',uid).single();
+  if(pRes.data && pRes.data.role!=='admin'){
+    await sb.from('profiles').update({role:'mentor'}).eq('id',uid);
+  }
+  await sb.from('classes').update({mentor_id:uid}).eq('id',cid);
+  showToast('✅ حساب به‌عنوان مربی رسمی ('+officialName+') تأیید و به کلاس متصل شد','success');
+  renderAdminUsersAndParents(document.getElementById('adminContent'));
+}
+
 async function changeUserRoleAdmin(uid,newRole){
   var res=await sb.from('profiles').update({role:newRole}).eq('id',uid);
   if(res.error){showToast('خطا: '+res.error.message,'error');return;}
   showToast('✅ نقش کاربر به‌روزرسانی شد','success');
   renderAdminUsersAndParents(document.getElementById('adminContent'));
 }
+
+async function deleteFakeUserAdmin(uid, fullName){
+  if(!confirm('آیا مطمئن هستید حساب کاربری «'+fullName+'» به‌طور کامل حذف شود؟')) return;
+  var rpcRes=await sb.rpc('admin_delete_user',{target_uid:uid});
+  if(rpcRes.error){
+    /* fallback اگر تابع SQL هنوز اجرا نشده بود */
+    var delP=await sb.from('profiles').delete().eq('id',uid);
+    if(delP.error){showToast('❌ خطا در حذف کاربر: '+delP.error.message,'error');return;}
+  }
+  showToast('✅ کاربر «'+fullName+'» به‌طور کامل حذف شد','success');
+  renderAdminUsersAndParents(document.getElementById('adminContent'));
+}
+
 async function linkParentToStudent(sid,pid){
   await sb.from('students').update({parent_id:pid||null}).eq('id',sid);
   showToast('✅ اتصال ولی ذخیره شد','success');
+}
+
+/* ═══════════ FEATURE 3: SCHOOL CALENDAR (ADMIN CRUD + MENTOR/PARENT WIDGET) ═══════════ */
+async function loadUpcomingCalendarWidget(containerId, classId){
+  var box=document.getElementById(containerId); if(!box)return;
+  var res=await sb.from('school_calendar').select('*').order('date_key',{ascending:true}).limit(20);
+  if(res.error || !(res.data||[]).length){box.innerHTML='';return;}
+  var todayKey=getJalaliKey();
+  var upcoming=(res.data||[]).filter(function(ev){return !ev.date_key || ev.date_key>=todayKey;}).slice(0,4);
+  if(!upcoming.length){box.innerHTML='';return;}
+
+  var h='<div class="card" style="background:linear-gradient(135deg,#fffbeb,#f0fdfa)"><div class="card-title"><span>📅 رویدادها و مناسبت‌های پیشِ روی مدرسه</span></div>';
+  upcoming.forEach(function(ev){
+    var cat=CAL_CATEGORIES[ev.category]||{label:'📅 رویداد',cls:''};
+    h+='<div class="cal-item '+cat.cls+'"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>'+escapeHtml(ev.title)+'</b><span class="badge b-blue">'+cat.label+'</span></div>'+
+      '<small style="color:#0f766e;font-weight:700">📆 '+escapeHtml(ev.event_date||ev.date_key||'')+'</small>'+
+      (ev.description?'<p style="font-size:.82rem;margin-top:4px;color:#334155">'+escapeHtml(ev.description)+'</p>':'')+'</div>';
+  });
+  h+='</div>';
+  box.innerHTML=h;
+}
+
+async function renderAdminCalendarView(el){
+  var results=await Promise.all([
+    sb.from('school_calendar').select('*').order('date_key',{ascending:true}),
+    sb.from('classes').select('*')
+  ]);
+  var evs=results[0].data||[], classes=results[1].data||[];
+  var missingTbl=results[0].error && /relation|does not exist|schema cache/i.test(results[0].error.message||'');
+
+  var html='';
+  if(missingTbl){
+    html+='<div class="db-alert">⚠️ برای فعال شدن تقویم مدرسه، ابتدا کد SQL نسخه ۸ را یک‌بار در Supabase SQL Editor اجرا کنید.</div>';
+  }
+
+  html+='<div class="card"><div class="card-title"><span>📅 تقویم اجرایی، مناسبت‌ها، مراسم‌ها و اردوهای مدرسه ('+toFa(evs.length)+' رویداد)</span>'+
+    '<button class="btn purple" style="font-size:.76rem" onclick="openCalendarEventModal(null)">➕ افزودن رویداد جدید</button></div>';
+  if(!evs.length){
+    html+='<p style="color:var(--muted);font-size:.84rem">هنوز مناسبت یا اردویی در تقویم ثبت نشده است. با دکمه بالا اولین رویداد را اضافه کنید.</p>';
+  }else{
+    evs.forEach(function(ev){
+      var cat=CAL_CATEGORIES[ev.category]||{label:'📅 رویداد',cls:''};
+      var audLbl=ev.audience==='staff'?'👨‍🏫 فقط کادر و مربیان':(ev.audience==='class'?'🏫 کلاس خاص':'🌐 کل مدرسه (اولیا و کادر)');
+      html+='<div class="cal-item '+cat.cls+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">'+
+        '<div><b>'+escapeHtml(ev.title)+'</b> <span class="badge b-blue">'+cat.label+'</span> <span class="badge b-purple">'+audLbl+'</span>'+
+        '<div style="font-size:.78rem;color:#0f766e;margin-top:3px">📆 '+escapeHtml(ev.event_date||ev.date_key||'')+'</div></div>'+
+        '<div style="display:flex;gap:6px"><button class="btn ghost" style="padding:4px 9px;font-size:.72rem" onclick="openCalendarEventModal(\''+ev.id+'\')">✏️ ویرایش</button><button class="btn danger" style="padding:4px 9px;font-size:.72rem" onclick="deleteCalendarEvent(\''+ev.id+'\')">🗑️</button></div></div>'+
+        (ev.description?'<p style="font-size:.83rem;margin-top:6px;white-space:pre-wrap">'+escapeHtml(ev.description)+'</p>':'')+'</div>';
+    });
+  }
+  html+='</div>';
+  window._calCache=evs; window._calClassesCache=classes;
+  el.innerHTML=html;
+}
+
+function openCalendarEventModal(eid){
+  var ev=eid?((window._calCache||[]).filter(function(x){return x.id===eid;})[0]||{}):{};
+  var classes=window._calClassesCache||[];
+  openModal(eid?'✏️ ویرایش رویداد تقویم':'📅 افزودن رویداد به تقویم مدرسه',
+    '<div class="field"><label>عنوان مناسبت / مراسم / اردو</label><input id="calTitle" value="'+escapeHtml(ev.title||'')+'" placeholder="مثلاً: اردوی علمی پارک علم و فناوری یا جشن یلدا"></div>'+
+    '<div class="form-row"><div class="field"><label>دسته‌بندی</label><select id="calCat">'+
+      Object.keys(CAL_CATEGORIES).map(function(k){return '<option value="'+k+'"'+(ev.category===k?' selected':'')+'>'+CAL_CATEGORIES[k].label+'</option>';}).join('')+
+    '</select></div><div class="field"><label>مخاطب نمایش</label><select id="calAud" onchange="document.getElementById(\'calClsWrap\').classList.toggle(\'hidden\',this.value!==\'class\')">'+
+      '<option value="all"'+(ev.audience==='all'||!ev.audience?' selected':'')+'>🌐 کل مدرسه (اولیا و مربیان)</option>'+
+      '<option value="staff"'+(ev.audience==='staff'?' selected':'')+'>👨‍🏫 فقط کادر و مربیان</option>'+
+      '<option value="class"'+(ev.audience==='class'?' selected':'')+'>🏫 فقط یک کلاس خاص</option>'+
+    '</select></div></div>'+
+    '<div class="field '+(ev.audience==='class'?'':'hidden')+'" id="calClsWrap"><label>انتخاب کلاس</label><select id="calCls">'+
+      classes.map(function(c){return '<option value="'+c.id+'"'+(ev.class_id===c.id?' selected':'')+'>پایه '+escapeHtml(c.grade+' — '+c.name)+'</option>';}).join('')+'</select></div>'+
+    '<div class="form-row"><div class="field"><label>تاریخ شمسی نمایشی</label><input id="calDateStr" value="'+escapeHtml(ev.event_date||getJalaliString())+'" placeholder="مثلاً: سه‌شنبه ۲ دی ۱۴۰۵"></div>'+
+    '<div class="field"><label>کد تاریخ جهت مرتب‌سازی (YYYY-MM-DD)</label><input id="calDateKey" dir="ltr" value="'+escapeHtml(ev.date_key||getJalaliKey())+'" placeholder="1405-10-02"></div></div>'+
+    '<div class="field"><label>توضیحات تکمیلی (ساعت، مکان، وسایل لازم...)</label><div class="text-with-mic"><textarea id="calDesc">'+escapeHtml(ev.description||'')+'</textarea>'+micBtn('calDesc')+'</div></div>'+
+    '<div class="btn-row"><button class="btn purple" style="flex:1" onclick="saveCalendarEvent('+(eid?('\''+eid+'\''):'null')+')">💾 ذخیره در تقویم مدرسه</button></div>'
+  );
+}
+
+async function saveCalendarEvent(eid){
+  var t=document.getElementById('calTitle').value.trim(); if(!t){showToast('عنوان رویداد الزامی است','error');return;}
+  var aud=document.getElementById('calAud').value;
+  var payload={
+    title:t, category:document.getElementById('calCat').value, audience:aud,
+    class_id:(aud==='class'?document.getElementById('calCls').value:null),
+    event_date:document.getElementById('calDateStr').value.trim(),
+    date_key:toEn(document.getElementById('calDateKey').value.trim())||getJalaliKey(),
+    description:document.getElementById('calDesc').value.trim(),
+    author_id:CURRENT_USER.id, author_name:CURRENT_PROFILE.full_name
+  };
+  var res=eid ? await sb.from('school_calendar').update(payload).eq('id',eid) : await sb.from('school_calendar').insert(payload);
+  if(res.error){showToast('❌ خطا: '+res.error.message,'error');return;}
+  closeModal({target:{id:'modal'}}); showToast('✅ رویداد در تقویم ذخیره شد','success');
+  renderAdminCalendarView(document.getElementById('adminContent'));
+  refreshNotifications();
+}
+
+async function deleteCalendarEvent(eid){
+  if(!confirm('این رویداد از تقویم حذف شود؟'))return;
+  await sb.from('school_calendar').delete().eq('id',eid);
+  showToast('حذف شد','success');
+  renderAdminCalendarView(document.getElementById('adminContent'));
 }
 
 async function renderAdminAnnouncements(el){
@@ -2698,299 +3247,408 @@ async function renderAdminAnnouncements(el){
   html+='</div>'; el.innerHTML=html;
 }
 
-
-/* ═══════════ ADMIN EXCEL IMPORTER (STUDENTS + MENTOR SCORES + ATTENDANCE) ═══════════ */
+/* ═══════════ ADMIN: SMART .XLSM / .XLSX DEPUTY ATTENDANCE & DISCIPLINE MONTHLY SYNC ═══════════ */
 var _excelWorkbook = null;
 var _excelFileName = '';
 
 async function renderAdminExcelAndMentors(el){
-  var mrRes=await sb.from('mentor_records').select('*').order('updated_at',{ascending:false});
-  var missingTable = mrRes.error && /relation|does not exist|schema cache/i.test(mrRes.error.message||'');
-  var mentors = mrRes.data || [];
+  var results=await Promise.all([
+    sb.from('students').select('id,full_name,class_id,mazaj,classes(grade,name)'),
+    sb.from('discipline_records').select('*, students(full_name)').order('event_date',{ascending:false}).limit(30),
+    sb.from('mentor_records').select('*').order('updated_at',{ascending:false})
+  ]);
+  var allSt=results[0].data||[], discs=results[1].data||[], mentors=results[2].data||[];
+  var missingDiscTbl=results[1].error && /relation|does not exist|schema cache/i.test(results[1].error.message||'');
 
   var html='';
-  if(missingTable){
-    html+='<div class="db-alert"><b>ℹ️ یک قدم کوچک برای فعال‌سازی جدول نمره‌دهی مربیان:</b><br>برای ذخیره نمره‌دهی مربیان و حضور و غیاب از فایل اکسل معاونت، یک‌بار کد SQL کوتاه بخش اکسل را در Supabase اجرا کنید (بخش ورود متربیان و کلاس‌ها همین الان هم فعال است).</div>';
+  if(missingDiscTbl){
+    html+='<div class="db-alert">⚠️ برای ذخیره کامل دفتر انضباطی و اطلاعات هویتی از فایل اکسل معاونت، لطفاً کد SQL نسخه ۸ را یک‌بار در Supabase اجرا کنید.</div>';
   }
 
-  html+='<div class="card" style="border:1.5px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)">'+
-    '<div class="card-title" style="color:#5b21b6"><span>📊 ورود هوشمند فایل اکسل معاونت آموزش (.xlsx / .xls)</span>'+
-    '<button class="btn purple" onclick="document.getElementById(\'adminExcelInput\').click()">📂 انتخاب فایل اکسل</button></div>'+
-    '<p style="font-size:.82rem;color:var(--muted);line-height:1.8">فایل اکسل معاونت آموزش را انتخاب کنید تا همه‌ی شیت‌ها خوانده شوند؛ سپس با یک کلیک می‌توانید <b>متربیان و کلاس‌ها</b>، <b>مربیان و نمره‌دهی آن‌ها</b> و <b>آمار حضور و غیاب</b> را مستقیم وارد سامانه کنید.</p>'+
+  /* کارت اصلی همگام‌سازی یک‌کلیکه فایل اکسل معاونت (.xlsm) */
+  html+='<div class="card" style="border:2px solid #8b5cf6;background:linear-gradient(135deg,#faf5ff,#f0fdfa)">'+
+    '<div class="card-title" style="color:#5b21b6"><span>📊 همگام‌سازی ماهانه فایل اکسل معاونت آموزش (.xlsm / .xlsx)</span>'+
+    '<button class="btn purple" onclick="document.getElementById(\'adminExcelInput\').click()">📂 انتخاب فایل اکسل معاونت</button></div>'+
+    '<p style="font-size:.82rem;color:var(--muted);line-height:1.85">هر ماه فایل جدید <b>«سیستم حضور وغیاب و انضباط.xlsm»</b> معاونت را اینجا انتخاب کنید:<br>• ۱۰۴ دانش‌آموز و ۶ کلاس رسمی بدون تکرار ادغام و به‌روزرسانی می‌شوند (با حفظ مشاهدات و کارنماهای قبلی)<br>• حضور و غیاب ماه‌های جدید به‌صورت خودکار محاسبه و روی پرونده هر متربی ذخیره می‌شود<br>• موارد جدید «دفتر انضباطی» بدون تکرار اضافه می‌شوند</p>'+
     '<div id="excelWorkbenchBox" style="margin-top:12px"></div></div>';
 
-  /* لیست مربیان و نمره‌دهی واردشده از اکسل */
-  html+='<div class="card"><div class="card-title"><span>🏆 پرونده و نمره‌دهی مربیان ('+toFa(mentors.length)+' مربی)</span>'+
-    '<button class="btn ghost" style="font-size:.75rem" onclick="openManualMentorRecordModal()">➕ ثبت دستی ارزیابی مربی</button></div>';
-  if(!mentors.length){
-    html+='<p style="font-size:.84rem;color:var(--muted)">هنوز اطلاعات ارزیابی و نمره‌دهی مربیان وارد نشده است.</p>';
-  }else{
-    mentors.forEach(function(m){
-      var scKeys=Object.keys(m.scores||{});
-      var preview=scKeys.slice(0,5).map(function(k){return '<span class="badge b-blue" style="margin:2px">'+escapeHtml(k)+': '+escapeHtml(m.scores[k])+'</span>';}).join(' ');
-      html+='<div class="obs-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">'+
-        '<div><b>👨‍🏫 '+escapeHtml(m.full_name)+'</b> '+(m.class_name?'<span class="badge b-green">🏫 '+escapeHtml((m.grade||'')+' '+m.class_name)+'</span>':'')+(m.phone?' <small dir="ltr" style="color:var(--muted)">('+escapeHtml(m.phone)+')</small>':'')+'</div>'+
-        '<div style="display:flex;gap:6px"><button class="btn ghost" style="padding:4px 9px;font-size:.72rem" onclick="openMentorRecordDetail(\''+m.id+'\')">👁️ جزئیات کامل نمرات</button><button class="btn danger" style="padding:4px 9px;font-size:.72rem" onclick="deleteMentorRecord(\''+m.id+'\')">🗑️</button></div></div>'+
-        (preview?'<div style="margin-top:6px">'+preview+(scKeys.length>5?' <small style="color:var(--muted)">+ '+toFa(scKeys.length-5)+' شاخص دیگر</small>':'')+'</div>':'')+'</div>';
+  /* گزارش خلاصه حضورغیاب و وضعیت بحرانی (مشابه شیت «گزارش اولیا» در اکسل) */
+  var withAtt=allSt.filter(function(s){return s.mazaj&&s.mazaj.excel_attendance&&s.mazaj.excel_attendance.total>0;});
+  if(withAtt.length){
+    var sortedRisk=withAtt.slice().sort(function(a,b){
+      var aa=a.mazaj.excel_attendance, bb=b.mazaj.excel_attendance;
+      return (bb.absent*2+bb.late)-(aa.absent*2+aa.late);
     });
+    html+='<div class="card"><div class="card-title"><span>🚨 دانش‌آموزان دارای بیشترین غیبت و تأخیر (بر اساس آخرین فایل اکسل)</span><span class="badge b-blue">'+toFa(withAtt.length)+' متربی همگام‌شده</span></div>';
+    sortedRisk.slice(0,12).forEach(function(s){
+      var ea=s.mazaj.excel_attendance;
+      var statusCls=(ea.absent>=8||ea.late>=10)?'b-red':((ea.absent>=4||ea.late>=5)?'b-yellow':'b-green');
+      var statusLbl=(ea.absent>=8||ea.late>=10)?'بحرانی':((ea.absent>=4||ea.late>=5)?'نیاز به توجه':'خوب');
+      var clsLbl=(s.classes&&s.classes.grade)||'';
+      var copyMsg='سلام و احترام اولیای گرامی '+s.full_name+' (پایه '+clsLbl+')؛ گزارش وضعیت حضور و غیاب: '+ea.summary;
+      html+='<div class="rc-row"><div><b>'+escapeHtml(s.full_name)+'</b> <span class="badge b-blue">پایه '+escapeHtml(clsLbl)+'</span> <span class="badge '+statusCls+'">'+statusLbl+'</span>'+
+        '<div style="font-size:.75rem;color:var(--muted)">'+escapeHtml(ea.summary||'')+'</div></div>'+
+        '<div style="display:flex;gap:5px"><button class="btn ghost" style="padding:4px 8px;font-size:.72rem" onclick="copyText(\''+escapeHtml(copyMsg)+'\')">📋 کپی گزارش ولی</button><button class="btn warning" style="padding:4px 8px;font-size:.72rem" onclick="openAdminInviteLetterModal(\''+s.id+'\')">✉️ دعوت اولیا</button></div></div>';
+    });
+    html+='</div>';
   }
+
+  /* آخرین موارد دفتر انضباطی */
+  if(discs.length){
+    html+='<div class="card"><div class="card-title"><span>⚖️ آخرین موارد دفتر انضباطی مدرسه ('+toFa(discs.length)+' مورد اخیر)</span></div>';
+    discs.slice(0,12).forEach(function(d){
+      html+='<div class="obs-item"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>'+escapeHtml((d.students&&d.students.full_name)||d.student_name_raw||'')+'</b><div><span class="badge '+(d.record_type==='اخطار'?'b-red':(d.record_type==='دعوت اولیا'?'b-purple':'b-yellow'))+'">'+escapeHtml(d.record_type||'تذکر')+'</span> <small style="color:var(--muted)">📅 '+escapeHtml(d.event_date||'')+'</small></div></div>'+
+        '<p style="font-size:.82rem;margin-top:4px">'+escapeHtml(d.description||'')+'</p></div>';
+    });
+    html+='</div>';
+  }
+
+  /* ارزیابی دستی مربیان (در اپلیکیشن) */
+  html+='<div class="card"><div class="card-title"><span>🏆 ارزیابی دستی مربیان توسط مدیریت ('+toFa(mentors.length)+' مورد)</span>'+
+    '<button class="btn ghost" style="font-size:.75rem" onclick="openManualMentorRecordModal()">➕ ثبت ارزیابی مربی</button></div>';
+  if(!mentors.length) html+='<p style="font-size:.83rem;color:var(--muted)">ارزیابی دستی برای مربیان ثبت نشده است.</p>';
+  else mentors.forEach(function(m){
+    var scKeys=Object.keys(m.scores||{});
+    html+='<div class="obs-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><div><b>👨‍🏫 '+escapeHtml(m.full_name)+'</b> '+(m.class_name?'<span class="badge b-green">'+escapeHtml((m.grade||'')+' '+m.class_name)+'</span>':'')+'</div>'+
+      '<div style="display:flex;gap:6px"><button class="btn ghost" style="padding:4px 9px;font-size:.72rem" onclick="openMentorRecordDetail(\''+m.id+'\')">👁️ جزئیات</button><button class="btn danger" style="padding:4px 9px;font-size:.72rem" onclick="deleteMentorRecord(\''+m.id+'\')">🗑️</button></div></div>'+
+      (scKeys.length?'<div style="margin-top:5px">'+scKeys.slice(0,4).map(function(k){return '<span class="badge b-blue" style="margin:2px">'+escapeHtml(k)+': '+escapeHtml(m.scores[k])+'</span>';}).join(' ')+'</div>':'')+'</div>';
+  });
   html+='</div>';
 
   window._mentorRecordsCache=mentors;
   el.innerHTML=html;
-  if(_excelWorkbook) renderExcelSheetMapper();
+  if(_excelWorkbook) renderDeputyWorkbookSummary();
 }
 
 async function handleAdminExcelFile(ev){
   var f=ev.target.files[0]; if(!f)return;
-  showToast('در حال آماده‌سازی موتور خواندن اکسل...','info');
+  showToast('در حال خواندن فایل اکسل معاونت (ممکن است چند ثانیه زمان ببرد)...','info');
   try{
     if(!window.XLSX) await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
     var ab=await f.arrayBuffer();
     _excelWorkbook=window.XLSX.read(ab,{type:'array'});
     _excelFileName=f.name;
-    showToast('✅ فایل اکسل خوانده شد ('+toFa(_excelWorkbook.SheetNames.length)+' شیت)','success');
-    renderExcelSheetMapper();
+    showToast('✅ فایل اکسل با '+toFa(_excelWorkbook.SheetNames.length)+' شیت آماده پردازش است','success');
+    renderDeputyWorkbookSummary();
   }catch(err){showToast('❌ خطا در خواندن فایل اکسل: '+err.message,'error');}
   ev.target.value='';
 }
 
-function getSheetRowsClean(sheetName){
-  var sheet=_excelWorkbook.Sheets[sheetName];
-  var raw=window.XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
-  /* پیدا کردن ردیف سرستون (اولین ردیف دارای حداقل ۲ سلول غیرخالی) */
-  var hIdx=0;
-  for(var i=0;i<Math.min(raw.length,15);i++){
-    var nonEmpty=raw[i].filter(function(c){return String(c||'').trim()!=='';}).length;
-    if(nonEmpty>=2){hIdx=i;break;}
-  }
-  var headers=(raw[hIdx]||[]).map(function(h,idx){var t=String(h||'').trim();return t||('ستون_'+toFa(idx+1));});
-  var rows=[];
-  for(var r=hIdx+1;r<raw.length;r++){
-    var arr=raw[r]||[];
-    var nonE=arr.filter(function(c){return String(c||'').trim()!=='';}).length;
-    if(nonE===0)continue;
-    var obj={};
-    headers.forEach(function(h,ci){obj[h]=arr[ci]!==undefined?String(arr[ci]).trim():'';});
-    rows.push(obj);
-  }
-  return {headers:headers,rows:rows};
+function isDeputyMasterWorkbook(wb){
+  if(!wb||!wb.SheetNames) return false;
+  var names=wb.SheetNames;
+  return names.indexOf('فهرست دانش آموزان')!==-1 || names.indexOf('اطلاعات دانش آموزان')!==-1 || names.indexOf('اول-مهر')!==-1;
 }
 
-function autoGuessCol(headers, patterns){
-  for(var p=0;p<patterns.length;p++){
-    for(var i=0;i<headers.length;i++){
-      if(patterns[p].test(normFaName(headers[i]))) return headers[i];
+function renderDeputyWorkbookSummary(){
+  var box=document.getElementById('excelWorkbenchBox'); if(!box||!_excelWorkbook)return;
+  var names=_excelWorkbook.SheetNames;
+  if(!isDeputyMasterWorkbook(_excelWorkbook)){
+    box.innerHTML='<div style="background:#fef3c7;padding:12px;border-radius:12px;font-size:.82rem;color:#92400e">⚠️ این فایل ساختار استاندارد «سیستم حضور وغیاب و انضباط» معاونت را ندارد (شیت‌های فهرست/اطلاعات دانش‌آموزان یا اول-مهر یافت نشد). لطفاً فایل رسمی معاونت را انتخاب کنید.</div>';
+    return;
+  }
+
+  /* پیش‌اسکن سریع فایل اکسل برای نمایش گزارش قبل از اجرا */
+  var attSheetsFound=[], activeMonthsMap={};
+  OFFICIAL_CLASSES.forEach(function(oc){
+    EXCEL_ATT_MONTHS.forEach(function(mo){
+      var sn=oc.excelKey+'-'+mo;
+      if(names.indexOf(sn)!==-1){
+        attSheetsFound.push(sn);
+        var raw=window.XLSX.utils.sheet_to_json(_excelWorkbook.Sheets[sn],{header:1,defval:''});
+        for(var r=5;r<raw.length;r++){
+          var row=raw[r]||[];
+          for(var c=2;c<=32;c++){
+            var v=String(row[c]||'').trim();
+            if(v==='ح'||v==='غ'||v==='ت'||v==='م'){activeMonthsMap[mo]=(activeMonthsMap[mo]||0)+1;}
+          }
+        }
+      }
+    });
+  });
+
+  var activeMonthsList=EXCEL_ATT_MONTHS.filter(function(m){return activeMonthsMap[m]>0;});
+  var discCount=0;
+  if(names.indexOf('دفتر انضباطی')!==-1){
+    var dRaw=window.XLSX.utils.sheet_to_json(_excelWorkbook.Sheets['دفتر انضباطی'],{header:1,defval:''});
+    for(var dr=3;dr<dRaw.length;dr++){if(dRaw[dr]&&String(dRaw[dr][3]||'').trim()&&String(dRaw[dr][5]||'').trim()) discCount++;}
+  }
+
+  var html='<div style="background:#fff;border-radius:14px;padding:14px;border:1.5px solid #a78bfa">';
+  html+='<div style="font-weight:900;color:#5b21b6;margin-bottom:8px">✅ فایل رسمی معاونت شناسایی شد: '+escapeHtml(_excelFileName)+'</div>';
+  html+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+
+    '<span class="badge b-green">📑 '+toFa(names.length)+' شیت</span>'+
+    '<span class="badge b-blue">📅 ماه‌های دارای حضورغیاب: '+(activeMonthsList.length?activeMonthsList.join('، '):'—')+'</span>'+
+    '<span class="badge b-yellow">⚖️ '+toFa(discCount)+' رکورد انضباطی</span></div>';
+
+  html+='<div style="font-size:.82rem;line-height:2;margin-bottom:10px">'+
+    '<label style="display:block;cursor:pointer"><input type="checkbox" id="chkSyncStudents" checked> همگام‌سازی لیست دانش‌آموزان و اطلاعات هویتی/تماس (ادغام بدون تکرار در ۶ کلاس رسمی)</label>'+
+    '<label style="display:block;cursor:pointer"><input type="checkbox" id="chkSyncAttendance" checked> محاسبه و به‌روزرسانی کامل آمار حضور و غیاب ماه‌به‌ماه ('+activeMonthsList.join('، ')+')</label>'+
+    '<label style="display:block;cursor:pointer"><input type="checkbox" id="chkSyncDiscipline" checked> همگام‌سازی موارد جدید دفتر انضباطی (بدون تکرار)</label></div>';
+
+  html+='<button class="btn purple" id="btnRunDeputySync" style="width:100%;padding:12px;font-size:.92rem" onclick="runDeputyMasterExcelSync()">🚀 اجرای همگام‌سازی هوشمند فایل اکسل معاونت</button>';
+  html+='<div id="exImportLog" class="progress-log hidden"></div></div>';
+  box.innerHTML=html;
+}
+
+/* تطبیق هوشمند نام دانش‌آموز در یک کلاس (مثلاً «محمدحسن احمدپور» با «محمدحسن احمدپوری بقاء») */
+function findMatchingStudentInClass(excelFullName, classStudents){
+  var en=normFaName(excelFullName);
+  if(!en) return null;
+  /* ۱. تطبیق دقیق */
+  for(var i=0;i<classStudents.length;i++){
+    if(normFaName(classStudents[i].full_name)===en) return classStudents[i];
+  }
+  /* ۲. تطبیق مبتنی بر کلمات (برای اسامی کوتاه‌تر پایه اول در بکاپ قبلی) */
+  var enClean=en.replace(/\s+/g,'');
+  var enTokens=en.split(' ').filter(function(w){return w.length>=2;});
+  for(var j=0;j<classStudents.length;j++){
+    var sn=normFaName(classStudents[j].full_name);
+    var snClean=sn.replace(/\s+/g,'');
+    if(enClean.indexOf(snClean)!==-1 || snClean.indexOf(enClean)!==-1) return classStudents[j];
+    var snTokens=sn.split(' ').filter(function(w){return w.length>=2;});
+    if(snTokens.length>=2){
+      var allMatch=snTokens.every(function(tok){
+        return enTokens.some(function(et){return et.indexOf(tok)===0 || tok.indexOf(et)===0;});
+      });
+      if(allMatch) return classStudents[j];
     }
   }
-  return '';
+  return null;
 }
 
-function renderExcelSheetMapper(selectedSheet){
-  var box=document.getElementById('excelWorkbenchBox'); if(!box||!_excelWorkbook)return;
-  var sheets=_excelWorkbook.SheetNames;
-  var curSheet=selectedSheet||sheets[0];
-  var parsed=getSheetRowsClean(curSheet);
-  var h=parsed.headers, rows=parsed.rows;
-
-  /* تشخیص خودکار نوع شیت */
-  var snNorm=normFaName(curSheet)+' '+normFaName(h.join(' '));
-  var defaultMode='students';
-  if(/غیبت|تاخیر|تأخیر|حضور/.test(snNorm)) defaultMode='attendance';
-  else if(/مربی|ارزیابی مربی|امتیاز مربی|نمره مربی/.test(snNorm) && !/دانش آموز|متربی/.test(normFaName(curSheet))) defaultMode='mentors';
-
-  var html='<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #cbd5e1">';
-  html+='<div style="font-size:.82rem;font-weight:800;color:#5b21b6;margin-bottom:8px">📄 فایل بارگذاری‌شده: '+escapeHtml(_excelFileName)+' ('+toFa(rows.length)+' ردیف در این شیت)</div>';
-  html+='<div class="form-row"><div class="field"><label>۱. انتخاب شیت اکسل</label><select id="exSheetSel" onchange="renderExcelSheetMapper(this.value)">'+
-    sheets.map(function(s){return '<option value="'+escapeHtml(s)+'"'+(s===curSheet?' selected':'')+'>'+escapeHtml(s)+'</option>';}).join('')+
-    '</select></div>';
-  html+='<div class="field"><label>۲. نوع اطلاعات این شیت چیست؟</label><select id="exImportMode" onchange="renderExcelColSelectors()">'+
-    '<option value="students"'+(defaultMode==='students'?' selected':'')+'>👨‍🎓 لیست متربیان و کلاس‌ها</option>'+
-    '<option value="mentors"'+(defaultMode==='mentors'?' selected':'')+'>👨‍🏫 لیست مربیان و نمره‌دهی (ارزیابی)</option>'+
-    '<option value="attendance"'+(defaultMode==='attendance'?' selected':'')+'>📅 حضور و غیاب متربیان</option>'+
-    '</select></div></div>';
-
-  html+='<div id="exColMapBox"></div>';
-
-  /* پیش‌نمایش ۵ ردیف اول */
-  if(rows.length){
-    html+='<div style="font-size:.76rem;font-weight:800;color:var(--muted);margin:8px 0 4px">پیش‌نمایش ۵ ردیف اول:</div><div class="matrix-wrap"><table class="matrix-table"><thead><tr>'+
-      h.slice(0,8).map(function(col){return '<th>'+escapeHtml(col)+'</th>';}).join('')+
-      '</tr></thead><tbody>'+
-      rows.slice(0,5).map(function(r){return '<tr>'+h.slice(0,8).map(function(col){return '<td>'+escapeHtml(r[col]||'')+'</td>';}).join('')+'</tr>';}).join('')+
-      '</tbody></table></div>';
-  }
-  html+='<button class="btn purple" style="width:100%;padding:11px" onclick="executeAdminExcelImport()">🚀 ورود اطلاعات این شیت به دیتابیس آنلاین</button>';
-  html+='<div id="exImportLog" class="progress-log hidden"></div></div>';
-
-  window._curExcelParsed=parsed;
-  window._curExcelSheetName=curSheet;
-  box.innerHTML=html;
-  renderExcelColSelectors();
+function fixNationalIdStr(raw){
+  var s=toEn(String(raw||'')).replace(/[^0-9]/g,'');
+  if(s.length===9) s='0'+s;
+  return s;
 }
 
-function renderExcelColSelectors(){
-  var box=document.getElementById('exColMapBox'); if(!box||!window._curExcelParsed)return;
-  var mode=document.getElementById('exImportMode').value;
-  var h=window._curExcelParsed.headers;
-  function mkSel(id,label,guess){
-    return '<div class="field"><label>'+label+'</label><select id="'+id+'"><option value="">— ندارد / خودکار —</option>'+
-      h.map(function(c){return '<option value="'+escapeHtml(c)+'"'+(c===guess?' selected':'')+'>'+escapeHtml(c)+'</option>';}).join('')+
-      '</select></div>';
-  }
+async function runDeputyMasterExcelSync(){
+  if(!_excelWorkbook) return;
+  var doStudents=document.getElementById('chkSyncStudents').checked;
+  var doAtt=document.getElementById('chkSyncAttendance').checked;
+  var doDisc=document.getElementById('chkSyncDiscipline').checked;
 
-  if(mode==='students'){
-    var gFull=autoGuessCol(h,[/نام و نام خانوادگی|نام کامل|نام متربی|نام دانش/]);
-    var gFirst=gFull?'':autoGuessCol(h,[/^نام$/,/نام کوچک/]);
-    var gLast=gFull?'':autoGuessCol(h,[/نام خانوادگی|فامیلی/]);
-    var gClass=autoGuessCol(h,[/کلاس|نام کلاس/]);
-    var gGrade=autoGuessCol(h,[/پایه/]);
-    var gMentor=autoGuessCol(h,[/مربی/]);
-    box.innerHTML='<div class="form-row">'+mkSel('exColFull','ستون نام کامل (یا نام)',gFull||gFirst)+mkSel('exColLast','ستون نام خانوادگی (اگر جداست)',gLast)+'</div>'+
-      '<div class="form-row">'+mkSel('exColClass','ستون نام کلاس (در صورت نبودن، نام شیت ثبت می‌شود)',gClass)+mkSel('exColGrade','ستون پایه تحصیلی',gGrade)+'</div>'+
-      '<div class="field"><label>نام کلاس پیش‌فرض (اگر ستون کلاس خالی بود)</label><input id="exDefaultClass" value="'+escapeHtml(window._curExcelSheetName||'شهید محسن حججی')+'"></div>';
-  }else if(mode==='mentors'){
-    var gMName=autoGuessCol(h,[/نام مربی|نام و نام خانوادگی|نام کامل|مربی/]);
-    var gMClass=autoGuessCol(h,[/کلاس/]);
-    var gMGrade=autoGuessCol(h,[/پایه/]);
-    var gMPhone=autoGuessCol(h,[/موبایل|تلفن|شماره/]);
-    box.innerHTML='<div class="form-row">'+mkSel('exMName','ستون نام مربی',gMName)+mkSel('exMClass','ستون کلاس',gMClass)+'</div>'+
-      '<div class="form-row">'+mkSel('exMGrade','ستون پایه',gMGrade)+mkSel('exMPhone','ستون موبایل',gMPhone)+'</div>'+
-      '<p style="font-size:.76rem;color:#0f766e;margin-bottom:8px">✨ همه‌ی ستون‌های دیگر این شیت (نمره، امتیاز، شاخص‌های ارزیابی و جمع کل) به‌صورت خودکار به عنوان <b>کارنامه ارزیابی مربی</b> ذخیره می‌شوند.</p>';
-  }else{
-    var gSName=autoGuessCol(h,[/نام و نام خانوادگی|نام کامل|نام دانش|نام متربی|^نام$/]);
-    var gSLast=autoGuessCol(h,[/نام خانوادگی|فامیلی/]);
-    var gAbs=autoGuessCol(h,[/غیبت|غایب/]);
-    var gLate=autoGuessCol(h,[/تاخیر|تأخیر/]);
-    var gPres=autoGuessCol(h,[/حضور|حاضر/]);
-    box.innerHTML='<div class="form-row">'+mkSel('exAName','ستون نام متربی',gSName)+mkSel('exALast','ستون نام خانوادگی (اگر جداست)',gSLast)+'</div>'+
-      '<div class="form-row">'+mkSel('exAAbs','ستون تعداد غیبت (اختیاری)',gAbs)+mkSel('exALate','ستون تعداد تأخیر (اختیاری)',gLate)+'</div>'+
-      '<p style="font-size:.76rem;color:#0f766e;margin-bottom:8px">💡 اگر ستون جمع غیبت/تأخیر نداشته باشید، سیستم خودکار ستون‌های تاریخ را می‌شمارد (حروف غ/غایب و ت/تأخیر).</p>';
-  }
-}
+  var btn=document.getElementById('btnRunDeputySync');
+  if(btn){btn.disabled=true;btn.textContent='⏳ در حال همگام‌سازی داده‌ها...';}
+  var log=document.getElementById('exImportLog');
+  log.classList.remove('hidden'); log.textContent='🚀 شروع همگام‌سازی فایل: '+_excelFileName+'\n';
 
-async function executeAdminExcelImport(){
-  var mode=document.getElementById('exImportMode').value;
-  var parsed=window._curExcelParsed; if(!parsed||!parsed.rows.length){showToast('ردیفی برای ورود وجود ندارد','error');return;}
-  var log=document.getElementById('exImportLog'); log.classList.remove('hidden'); log.textContent='🚀 در حال پردازش '+toFa(parsed.rows.length)+' ردیف...\n';
+  function addLog(m){ log.textContent+=m+'\n'; log.scrollTop=log.scrollHeight; }
 
   try{
-    if(mode==='students'){
-      var cFull=document.getElementById('exColFull').value, cLast=document.getElementById('exColLast').value;
-      var cClass=document.getElementById('exColClass').value, cGrade=document.getElementById('exColGrade').value;
-      var defClass=(document.getElementById('exDefaultClass').value||'شهید محسن حججی').trim();
-      if(!cFull){showToast('لطفاً ستون نام دانش‌آموز را انتخاب کنید','error');return;}
+    /* گام ۱: اطمینان از وجود ۶ کلاس رسمی */
+    var clsRes=await sb.from('classes').select('*');
+    var allClasses=clsRes.data||[];
+    var classByGradeKey={};
 
-      var clsRes=await sb.from('classes').select('*');
-      var clsMap={}; (clsRes.data||[]).forEach(function(c){clsMap[normFaName(c.name)]=c;});
-      var stRes=await sb.from('students').select('*');
-      var stMap={}; (stRes.data||[]).forEach(function(s){stMap[normFaName(s.full_name)]=s;});
-
-      var colors=['#059669','#0891b2','#3b82f6','#6366f1','#8b5cf6','#ec4899','#ef4444','#f97316','#f59e0b','#14b8a6'];
-      var added=0, updated=0;
-      for(var i=0;i<parsed.rows.length;i++){
-        var r=parsed.rows[i];
-        var fn=(r[cFull]+(cLast&&cLast!==cFull?' '+r[cLast]:'')).trim();
-        if(!fn||fn.length<2)continue;
-        var clsName=(cClass&&r[cClass]?r[cClass]:defClass).trim();
-        var grade=(cGrade&&r[cGrade]?r[cGrade]:'اول').trim();
-        var clsKey=normFaName(clsName);
-        if(!clsMap[clsKey]){
-          var insC=await sb.from('classes').insert({name:clsName,grade:grade,mentor_id:CURRENT_USER.id}).select().single();
-          if(insC.error){log.textContent+='❌ خطا در کلاس '+clsName+': '+insC.error.message+'\n';continue;}
-          clsMap[clsKey]=insC.data;
-          log.textContent+='🏫 کلاس جدید ساخته شد: '+clsName+'\n';
-        }
-        var cid=clsMap[clsKey].id;
-        var sn=(cLast&&r[cLast]?r[cLast]:fn.split(/\s+/).slice(-1)[0]).trim();
-        var stKey=normFaName(fn);
-        if(stMap[stKey]){
-          await sb.from('students').update({class_id:cid,short_name:sn}).eq('id',stMap[stKey].id);
-          updated++;
-        }else{
-          var insS=await sb.from('students').insert({full_name:fn,short_name:sn,color:colors[i%colors.length],class_id:cid}).select().single();
-          if(!insS.error){stMap[stKey]=insS.data;added++;}
-        }
+    for(var oi=0;oi<OFFICIAL_CLASSES.length;oi++){
+      var oc=OFFICIAL_CLASSES[oi];
+      var foundC=allClasses.filter(function(c){
+        return normFaName(c.name)===normFaName(oc.name) || normFaName(c.grade)===normFaName(oc.grade);
+      })[0];
+      if(!foundC){
+        var insC=await sb.from('classes').insert({grade:oc.grade,name:oc.name,mentor_id:null}).select().single();
+        if(insC.error) throw new Error('خطا در ساخت کلاس '+oc.name+': '+insC.error.message);
+        foundC=insC.data;
+        allClasses.push(foundC);
+        addLog('🏫 کلاس رسمی ساخته شد: پایه '+oc.grade+' — '+oc.name);
       }
-      log.textContent+='✅ پایان! متربیان جدید: '+toFa(added)+' | به‌روزرسانی‌شده: '+toFa(updated)+'\n';
-      showToast('✅ ورود متربیان از اکسل انجام شد','success');
+      classByGradeKey[oc.excelKey]=foundC;
     }
-    else if(mode==='mentors'){
-      var cMName=document.getElementById('exMName').value, cMClass=document.getElementById('exMClass').value;
-      var cMGrade=document.getElementById('exMGrade').value, cMPhone=document.getElementById('exMPhone').value;
-      if(!cMName){showToast('لطفاً ستون نام مربی را انتخاب کنید','error');return;}
-      var skipCols={}; [cMName,cMClass,cMGrade,cMPhone].forEach(function(x){if(x)skipCols[x]=true;});
 
-      var curM=await sb.from('mentor_records').select('*');
-      if(curM.error){log.textContent+='❌ خطا: '+curM.error.message+'\n(لطفاً کد SQL جدول mentor_records را اجرا کنید)\n';showToast('❌ جدول mentor_records ساخته نشده','error');return;}
-      var mMap={}; (curM.data||[]).forEach(function(m){mMap[normFaName(m.full_name)]=m;});
+    /* بارگذاری کل متربیان فعلی */
+    var stRes=await sb.from('students').select('*');
+    var allStudents=stRes.data||[];
+    var studentsByClass={};
+    allClasses.forEach(function(c){studentsByClass[c.id]=[];});
+    allStudents.forEach(function(s){
+      if(!studentsByClass[s.class_id]) studentsByClass[s.class_id]=[];
+      studentsByClass[s.class_id].push(s);
+    });
 
-      var countM=0;
-      for(var j=0;j<parsed.rows.length;j++){
-        var mr=parsed.rows[j], mName=(mr[cMName]||'').trim();
-        if(!mName||mName.length<2)continue;
-        var scores={};
-        parsed.headers.forEach(function(col){
-          if(!skipCols[col] && mr[col]!=='') scores[col]=mr[col];
-        });
-        var payload={
-          full_name:mName,
-          class_name:cMClass?(mr[cMClass]||''):'',
-          grade:cMGrade?(mr[cMGrade]||''):'',
-          phone:cMPhone?toEn(mr[cMPhone]||''):'',
-          scores:scores,
-          updated_at:new Date().toISOString()
+    /* گام ۲: خواندن شیت «اطلاعات دانش آموزان» و «فهرست دانش آموزان» */
+    var identityByGradeName={};
+    if(_excelWorkbook.SheetNames.indexOf('اطلاعات دانش آموزان')!==-1){
+      var infoRaw=window.XLSX.utils.sheet_to_json(_excelWorkbook.Sheets['اطلاعات دانش آموزان'],{header:1,defval:''});
+      for(var ir=3;ir<infoRaw.length;ir++){
+        var row=infoRaw[ir]||[];
+        var rawCls=normFaName(row[0]).replace(/^کلاس\s*/,'');
+        var fullName=String(row[1]||'').replace(/\s+/g,' ').trim();
+        if(!rawCls||!fullName) continue;
+        identityByGradeName[rawCls+'|'+normFaName(fullName)]={
+          full_name:fullName,
+          gradeKey:rawCls,
+          identity:{
+            national_id:fixNationalIdStr(row[2]),
+            serial_no:toEn(String(row[3]||'')).trim(),
+            father_name:String(row[4]||'').trim(),
+            birth_date:toEn(String(row[5]||'')).trim(),
+            birth_place:String(row[6]||'').trim(),
+            address:String(row[7]||'').trim(),
+            postal_code:toEn(String(row[8]||'')).trim(),
+            father_phone:toEn(String(row[9]||'')).trim(),
+            mother_phone:toEn(String(row[10]||'')).trim(),
+            student_phone:toEn(String(row[11]||'')).trim(),
+            home_phone:toEn(String(row[12]||'')).trim(),
+            emergency_phone:toEn(String(row[13]||'')).trim()
+          }
         };
-        var mk=normFaName(mName);
-        if(mMap[mk]) await sb.from('mentor_records').update(payload).eq('id',mMap[mk].id);
-        else { var insM=await sb.from('mentor_records').insert(payload).select().single(); if(!insM.error)mMap[mk]=insM.data; }
-        countM++;
       }
-      log.textContent+='✅ '+toFa(countM)+' پرونده و نمره‌دهی مربی با موفقیت ذخیره شد!\n';
-      showToast('✅ اطلاعات و نمرات مربیان وارد شد','success');
-      renderAdminExcelAndMentors(document.getElementById('adminContent'));
     }
-    else if(mode==='attendance'){
-      var cAName=document.getElementById('exAName').value, cALast=document.getElementById('exALast').value;
-      var cAAbs=document.getElementById('exAAbs').value, cALate=document.getElementById('exALate').value;
-      if(!cAName){showToast('ستون نام متربی را انتخاب کنید','error');return;}
 
-      var allSt=await sb.from('students').select('*');
-      var stByNorm={}; (allSt.data||[]).forEach(function(s){stByNorm[normFaName(s.full_name)]=s; stByNorm[normFaName(s.short_name)]=s;});
+    if(doStudents){
+      var stAdded=0, stUpdated=0;
+      var colors=['#ef4444','#f97316','#f59e0b','#10b981','#06b6d4','#3b82f6','#6366f1','#8b5cf6','#ec4899','#14b8a6'];
+      var keysInfo=Object.keys(identityByGradeName);
+      for(var ki=0;ki<keysInfo.length;ki++){
+        var item=identityByGradeName[keysInfo[ki]];
+        var clsObj=classByGradeKey[item.gradeKey];
+        if(!clsObj) continue;
+        var clsList=studentsByClass[clsObj.id]||[];
+        var match=findMatchingStudentInClass(item.full_name, clsList);
+        var shortN=item.full_name.split(/\s+/).slice(-1)[0];
 
-      var matched=0, missed=0;
-      for(var k=0;k<parsed.rows.length;k++){
-        var ar=parsed.rows[k];
-        var sName=(ar[cAName]+(cALast&&cALast!==cAName?' '+ar[cALast]:'')).trim();
-        if(!sName)continue;
-        var stObj=stByNorm[normFaName(sName)];
-        if(!stObj){missed++;continue;}
-
-        var absN=0, lateN=0, presN=0;
-        if(cAAbs||cALate){
-          absN=parseInt(toEn(ar[cAAbs]||'0'),10)||0;
-          lateN=parseInt(toEn(ar[cALate]||'0'),10)||0;
+        if(match){
+          var updPayload={full_name:item.full_name,short_name:shortN,identity_info:item.identity};
+          var upS=await sb.from('students').update(updPayload).eq('id',match.id).select().single();
+          if(!upS.error && upS.data){
+            match.full_name=upS.data.full_name; match.short_name=upS.data.short_name; match.identity_info=upS.data.identity_info;
+            stUpdated++;
+          }
         }else{
-          parsed.headers.forEach(function(col){
-            if(col===cAName||col===cALast)return;
-            var v=normFaName(ar[col]);
-            if(!v)return;
-            if(/^غ$|غایب|غیبت/.test(v)) absN++;
-            else if(/^ت$|تاخیر|تأخیر/.test(v)) lateN++;
-            else if(/^ح$|حاضر|✓/.test(v)) presN++;
+          var insS=await sb.from('students').insert({
+            full_name:item.full_name, short_name:shortN,
+            color:colors[ki%colors.length], class_id:clsObj.id,
+            identity_info:item.identity
+          }).select().single();
+          if(!insS.error && insS.data){
+            clsList.push(insS.data); allStudents.push(insS.data);
+            stAdded++;
+          }
+        }
+      }
+      addLog('👨‍🎓 متربیان همگام شدند — جدید: '+toFa(stAdded)+' | ادغام/آپدیت‌شده: '+toFa(stUpdated));
+    }
+
+    /* گام ۳: محاسبه حضور و غیاب از همه‌ی شیت‌های ماهانه ({پایه}-{ماه}) */
+    if(doAtt){
+      var attMapByStudentId={};
+      var monthsDetected={};
+      var totalMarksParsed=0;
+
+      OFFICIAL_CLASSES.forEach(function(oc){
+        var clsObj=classByGradeKey[oc.excelKey];
+        if(!clsObj) return;
+        var clsList=studentsByClass[clsObj.id]||[];
+
+        EXCEL_ATT_MONTHS.forEach(function(mo){
+          var sn=oc.excelKey+'-'+mo;
+          if(_excelWorkbook.SheetNames.indexOf(sn)===-1) return;
+          var raw=window.XLSX.utils.sheet_to_json(_excelWorkbook.Sheets[sn],{header:1,defval:''});
+          for(var r=5;r<raw.length;r++){
+            var row=raw[r]||[];
+            var stName=String(row[0]||'').replace(/\s+/g,' ').trim();
+            if(!stName || stName==='نام' || stName.indexOf('میانگین')!==-1) continue;
+            var mSt=findMatchingStudentInClass(stName, clsList);
+            if(!mSt) continue;
+
+            var mPres=0, mAbs=0, mLate=0, mLeave=0;
+            for(var c=2;c<=32;c++){
+              var v=String(row[c]||'').trim();
+              if(v==='ح') mPres++;
+              else if(v==='غ') mAbs++;
+              else if(v==='ت') mLate++;
+              else if(v==='م') mLeave++;
+            }
+            var mTot=mPres+mAbs+mLate+mLeave;
+            if(mTot===0) continue;
+
+            monthsDetected[mo]=true;
+            totalMarksParsed+=mTot;
+            if(!attMapByStudentId[mSt.id]){
+              attMapByStudentId[mSt.id]={student:mSt,present:0,absent:0,late:0,leave:0,total:0,months:{}};
+            }
+            var acc=attMapByStudentId[mSt.id];
+            acc.months[mo]={present:mPres,absent:mAbs,late:mLate,leave:mLeave,total:mTot,pct:Math.round((mPres/mTot)*100)};
+            acc.present+=mPres; acc.absent+=mAbs; acc.late+=mLate; acc.leave+=mLeave; acc.total+=mTot;
+          }
+        });
+      });
+
+      var updatedAttCount=0, newMarksDiff=0;
+      var stIdsAtt=Object.keys(attMapByStudentId);
+      for(var ai=0;ai<stIdsAtt.length;ai++){
+        var rec=attMapByStudentId[stIdsAtt[ai]];
+        var oldTot=(rec.student.mazaj&&rec.student.mazaj.excel_attendance&&rec.student.mazaj.excel_attendance.total)||0;
+        if(rec.total > oldTot) newMarksDiff += (rec.total - oldTot);
+        var pct=rec.total?Math.round((rec.present/rec.total)*100):0;
+        var mList=Object.keys(rec.months);
+        var summary='حضور: '+toFa(rec.present)+' ('+toFa(pct)+'٪) | غیبت: '+toFa(rec.absent)+' | تأخیر: '+toFa(rec.late)+(rec.leave?' | مرخصی: '+toFa(rec.leave):'')+' [ماه‌ها: '+mList.join('، ')+']';
+        var newMazaj=Object.assign({},rec.student.mazaj||{},{
+          excel_attendance:{
+            present:rec.present, absent:rec.absent, late:rec.late, leave:rec.leave,
+            total:rec.total, pct:pct, months:rec.months, summary:summary,
+            updatedAt:getJalaliString()
+          }
+        });
+        var upA=await sb.from('students').update({mazaj:newMazaj}).eq('id',rec.student.id);
+        if(!upA.error){ rec.student.mazaj=newMazaj; updatedAttCount++; }
+      }
+      addLog('📅 حضورغیاب محاسبه شد — '+toFa(updatedAttCount)+' متربی | '+toFa(totalMarksParsed)+' روز ثبت‌شده ('+toFa(newMarksDiff)+' رکورد جدید نسبت به قبل) | ماه‌ها: '+Object.keys(monthsDetected).join('، '));
+    }
+
+    /* گام ۴: همگام‌سازی «دفتر انضباطی» بدون تکرار */
+    if(doDisc && _excelWorkbook.SheetNames.indexOf('دفتر انضباطی')!==-1){
+      var dRaw=window.XLSX.utils.sheet_to_json(_excelWorkbook.Sheets['دفتر انضباطی'],{header:1,defval:''});
+      var exDRes=await sb.from('discipline_records').select('student_id,event_date,description');
+      if(exDRes.error){
+        addLog('⚠️ جدول discipline_records آماده نیست: '+exDRes.error.message);
+      }else{
+        var exDSet={};
+        (exDRes.data||[]).forEach(function(x){exDSet[(x.student_id||'')+'|'+(x.event_date||'')+'|'+normFaName(x.description)]=true;});
+        var newDiscRows=[];
+        for(var dr=3;dr<dRaw.length;dr++){
+          var dRow=dRaw[dr]||[];
+          var dtStr=toEn(String(dRow[1]||'')).trim();
+          var gKey=normFaName(dRow[2]).replace(/^کلاس\s*/,'');
+          var sName=String(dRow[3]||'').replace(/\s+/g,' ').trim();
+          var dType=String(dRow[4]||'تذکر').trim();
+          var dDesc=String(dRow[5]||'').trim();
+          var mNum=parseInt(toEn(String(dRow[6]||'0')),10)||0;
+          if(!sName||!dDesc) continue;
+
+          var cObj=classByGradeKey[gKey];
+          var mSt=cObj?findMatchingStudentInClass(sName, studentsByClass[cObj.id]||[]):null;
+          var sid=mSt?mSt.id:null;
+          var dedupKey=(sid||'')+'|'+dtStr+'|'+normFaName(dDesc);
+          if(exDSet[dedupKey]) continue;
+          exDSet[dedupKey]=true;
+          newDiscRows.push({
+            student_id:sid, class_id:(cObj?cObj.id:null),
+            student_name_raw:sName, event_date:dtStr,
+            record_type:dType, description:dDesc, jalali_month:mNum
           });
         }
-        var attSummary='غیبت: '+toFa(absN)+' روز | تأخیر: '+toFa(lateN)+' مورد'+(presN?' | حضور ثبت‌شده: '+toFa(presN)+' روز':'');
-        var newMazaj=Object.assign({},stObj.mazaj||{},{excel_attendance:{absent:absN,late:lateN,present:presN,summary:attSummary,updatedAt:getJalaliString()}});
-        await sb.from('students').update({mazaj:newMazaj}).eq('id',stObj.id);
-        matched++;
+        if(newDiscRows.length){
+          var insD=await sb.from('discipline_records').insert(newDiscRows);
+          if(insD.error) addLog('⚠️ خطا در ثبت انضباطی: '+insD.error.message);
+          else addLog('⚖️ دفتر انضباطی همگام شد — '+toFa(newDiscRows.length)+' مورد جدید ثبت شد');
+        }else{
+          addLog('⚖️ دفتر انضباطی به‌روز است (مورد جدیدی وجود نداشت)');
+        }
       }
-      log.textContent+='✅ حضور و غیاب '+toFa(matched)+' متربی ثبت شد'+(missed?' ('+toFa(missed)+' نام در لیست متربیان پیدا نشد)':'')+'\n';
-      showToast('✅ حضور و غیاب از اکسل ثبت شد','success');
     }
+
+    addLog('────────────────────────');
+    addLog('🎉 همگام‌سازی کامل با موفقیت انجام شد!');
+    showToast('✅ همگام‌سازی فایل اکسل معاونت کامل شد','success');
+    renderAdminExcelAndMentors(document.getElementById('adminContent'));
   }catch(err){
-    log.textContent+='❌ خطا: '+err.message+'\n';
+    addLog('❌ خطا: '+err.message);
     showToast('❌ خطا: '+err.message,'error');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='🚀 اجرای همگام‌سازی هوشمند فایل اکسل معاونت';}
   }
 }
 
@@ -3000,25 +3658,27 @@ function openMentorRecordDetail(mid){
   var sc=m.scores||{};
   var rows=Object.keys(sc).map(function(k){return '<div class="rc-row"><b>'+escapeHtml(k)+'</b><span class="badge b-purple">'+escapeHtml(sc[k])+'</span></div>';}).join('');
   openModal('👨‍🏫 جزئیات ارزیابی: '+escapeHtml(m.full_name),
-    '<div style="background:#f0fdfa;padding:10px;border-radius:10px;margin-bottom:10px;font-size:.84rem"><b>کلاس:</b> '+escapeHtml((m.grade||'')+' '+(m.class_name||'—'))+' | <b>موبایل:</b> '+escapeHtml(m.phone||'—')+'</div>'+
-    (rows||'<p style="color:var(--muted)">شاخص نمره‌ای ثبت نشده است.</p>')
+    '<div style="background:#f0fdfa;padding:10px;border-radius:10px;margin-bottom:10px;font-size:.84rem"><b>کلاس:</b> '+escapeHtml((m.grade||'')+' '+(m.class_name||'—'))+'</div>'+
+    (rows||'<p style="color:var(--muted)">شاخص نمره‌ای ثبت نشده است.</p>')+
+    (m.notes?'<div style="background:#fef3c7;padding:10px;border-radius:10px;margin-top:8px;font-size:.83rem"><b>یادداشت معاونت:</b> '+escapeHtml(m.notes)+'</div>':'')
   );
 }
 function openManualMentorRecordModal(){
-  openModal('➕ ثبت دستی ارزیابی مربی',
-    '<div class="field"><label>نام مربی</label><input id="mmName"></div>'+
-    '<div class="form-row"><div class="field"><label>پایه</label><input id="mmGrade"></div><div class="field"><label>نام کلاس</label><input id="mmClass"></div></div>'+
-    '<div class="field"><label>نمره کل / امتیاز ارزیابی</label><input id="mmScore" placeholder="مثلاً: ۹۵ از ۱۰۰"></div>'+
-    '<div class="field"><label>یادداشت معاونت</label><textarea id="mmNote"></textarea></div>'+
-    '<div class="btn-row"><button class="btn purple" style="flex:1" onclick="saveManualMentorRecord()">💾 ذخیره</button></div>'
+  var mOpts=OFFICIAL_CLASSES.map(function(oc){return '<option value="'+escapeHtml(oc.mentorName)+'" data-g="'+escapeHtml(oc.grade)+'" data-c="'+escapeHtml(oc.name)+'">'+escapeHtml(oc.mentorName+' (پایه '+oc.grade+')')+'</option>';}).join('');
+  openModal('➕ ثبت ارزیابی دستی مربی',
+    '<div class="field"><label>انتخاب مربی</label><select id="mmNameSel" onchange="var o=this.options[this.selectedIndex];document.getElementById(\'mmGrade\').value=o.dataset.g||\'\';document.getElementById(\'mmClass\').value=o.dataset.c||\'\';">'+mOpts+'</select></div>'+
+    '<div class="form-row"><div class="field"><label>پایه</label><input id="mmGrade" value="اول"></div><div class="field"><label>نام کلاس</label><input id="mmClass" value="شهید محسن حججی"></div></div>'+
+    '<div class="field"><label>امتیاز / ارزیابی دوره</label><input id="mmScore" placeholder="مثلاً: عالی — ۹۵ از ۱۰۰"></div>'+
+    '<div class="field"><label>یادداشت مدیریت / معاونت</label><textarea id="mmNote"></textarea></div>'+
+    '<div class="btn-row"><button class="btn purple" style="flex:1" onclick="saveManualMentorRecord()">💾 ذخیره ارزیابی</button></div>'
   );
 }
 async function saveManualMentorRecord(){
-  var fn=document.getElementById('mmName').value.trim(); if(!fn)return;
+  var fn=document.getElementById('mmNameSel').value.trim(); if(!fn)return;
   var res=await sb.from('mentor_records').insert({
     full_name:fn, grade:document.getElementById('mmGrade').value.trim(),
     class_name:document.getElementById('mmClass').value.trim(),
-    scores:{'امتیاز کل':document.getElementById('mmScore').value.trim()},
+    scores:{'ارزیابی دوره':document.getElementById('mmScore').value.trim()},
     notes:document.getElementById('mmNote').value.trim()
   });
   if(res.error){showToast('خطا: '+res.error.message,'error');return;}
@@ -3055,6 +3715,7 @@ async function loadParentDashboard(){
   }
 
   var html='<div class="card" style="background:linear-gradient(135deg,#d1fae5,#cffafe)"><h2 style="font-size:1.15rem;color:var(--em-800)">🎓 پرونده تربیتی و آموزشی: '+escapeHtml(kid.full_name)+'</h2><p style="font-size:.82rem;color:#0f766e">کلاس '+escapeHtml((kid.classes&&kid.classes.grade)+' '+(kid.classes&&kid.classes.name))+'</p></div>';
+  html+='<div id="parentUpcomingCalBox"></div>';
 
   /* ۱. اطلاعیه‌های مهم (عمومی، کلاسی، خصوصی) */
   html+='<div class="card"><div class="card-title">🔔 اطلاعیه‌های مهم مدرسه و کلاس</div>';
@@ -3109,6 +3770,7 @@ async function loadParentDashboard(){
   html+='</div>';
 
   el.innerHTML=html;
+  loadUpcomingCalendarWidget('parentUpcomingCalBox', kid.class_id);
 }
 
 async function markAsReadByParent(studentId,itemType,itemId){
